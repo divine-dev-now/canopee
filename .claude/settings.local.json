@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./.venv/Scripts/python.exe -c \"import app.main; print\\('IMPORT OK — supabase_enabled =', __import__\\('app.supabase_client', fromlist=['supabase_enabled']\\).supabase_enabled\\(\\)\\)\")"
+    ]
+  }
+}

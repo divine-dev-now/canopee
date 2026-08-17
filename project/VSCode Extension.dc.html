@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.35/dist/codicon.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Inter',system-ui,sans-serif;background:var(--vsc-bg-app)}
+    ::-webkit-scrollbar{width:8px;height:8px}
+    ::-webkit-scrollbar-thumb{background:var(--vsc-border-input);border-radius:8px}
+    textarea,input,select{font-family:inherit}
+    button{font-family:inherit}
+  </style>
+</helmet>
+
+<div style="width:100%;height:100vh;display:flex;flex-direction:column;background:var(--vsc-bg-app);color:var(--vsc-text-primary);font-size:13px;overflow:hidden;{{ themeVars }}">
+
+  <!-- TITLE BAR -->
+  <div style="height:30px;flex:none;background:var(--vsc-bg-titlebar);display:flex;align-items:center;justify-content:center;position:relative;color:var(--vsc-text-secondary);font-size:12px;border-bottom:1px solid var(--vsc-border)">
+    ticket-manager — Visual Studio Code
+    <div onClick="{{ toggleTheme }}" title="Changer de thème" style="position:absolute;right:10px;top:0;height:100%;display:flex;align-items:center;cursor:pointer">
+      <i data-lucide="{{ themeIcon }}" width="14" height="14" style="color:var(--vsc-text-secondary)"></i>
+    </div>
+  </div>
+
+  <div style="flex:1;display:flex;min-height:0">
+
+    <!-- ACTIVITY BAR -->
+    <div style="width:48px;flex:none;background:var(--vsc-bg-activitybar);display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:4px">
+      <sc-for list="{{ activityIcons }}" as="a" hint-placeholder-count="5">
+        <div title="{{ a.label }}" onClick="{{ a.onClick }}" style="width:48px;height:40px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer">
+          <div style="position:absolute;left:0;top:6px;bottom:6px;width:2px;background:{{ a.accent }};border-radius:2px"></div>
+          <i data-lucide="{{ a.icon }}" width="21" height="21" stroke-width="1.8" style="color:{{ a.color }}"></i>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div style="width:300px;flex:none;background:var(--vsc-bg-panel);border-right:1px solid var(--vsc-border);display:flex;flex-direction:column;min-height:0">
+
+      <!-- header -->
+      <div style="padding:10px 12px;border-bottom:1px solid var(--vsc-border)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <div style="width:16px;height:16px;border-radius:4px;background:#A8D5BA"></div>
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.04em;color:var(--vsc-text-primary);text-transform:uppercase">Canopée Tickets</span>
+          </div>
+          <div style="display:flex;gap:2px">
+            <div onClick="{{ onRefresh }}" title="Actualiser" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer" style-hover="background:var(--vsc-bg-hover)"><i data-lucide="refresh-cw" width="14" height="14" style="color:var(--vsc-text-muted)"></i></div>
+            <div onClick="{{ toggleSearch }}" title="Rechercher" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer;background:{{ searchBg }}" style-hover="background:var(--vsc-bg-hover)"><i data-lucide="search" width="14" height="14" style="color:var(--vsc-text-muted)"></i></div>
+            <div onClick="{{ toggleFilterRow }}" title="Filtrer" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer;background:{{ filterBg }}" style-hover="background:var(--vsc-bg-hover)"><i data-lucide="list-filter" width="14" height="14" style="color:var(--vsc-text-muted)"></i></div>
+            <div onClick="{{ openSettings }}" title="Paramètres" style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer;background:{{ settingsBg }}" style-hover="background:var(--vsc-bg-hover)"><i data-lucide="settings" width="14" height="14" style="color:var(--vsc-text-muted)"></i></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:22px;height:22px;border-radius:6px;background:#1F513A;color:var(--vsc-accent-text);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">ST</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12px;color:var(--vsc-text-primary);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sékou Traoré</div>
+            <div style="font-size:10.5px;color:var(--vsc-text-secondary);display:flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:#89d185;display:inline-block"></span>Connecté · {{ syncLabel }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS PANEL -->
+      <sc-if value="{{ sidebarIsSettings }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:14px;overflow:auto;flex:1">
+          <div style="font-size:11px;font-weight:700;color:var(--vsc-text-secondary);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px">Paramètres de l'extension</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div><label style="font-size:11.5px;color:var(--vsc-text-muted);display:block;margin-bottom:5px">URL de la plateforme</label><input value="https://app.canopee.sn" style="width:100%;background:var(--vsc-bg-input);border:1px solid var(--vsc-border-input);color:var(--vsc-text-primary);border-radius:3px;height:26px;padding:0 8px;font-size:12px"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;color:var(--vsc-text-muted)">Notifications de nouveaux tickets</span><input type="checkbox" checked="{{ true }}"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;color:var(--vsc-text-muted)">Synchronisation automatique</span><input type="checkbox" checked="{{ true }}"></div>
+            <div><label style="font-size:11.5px;color:var(--vsc-text-muted);display:block;margin-bottom:5px">Intervalle de synchronisation</label><select style="width:100%;background:var(--vsc-bg-input);border:1px solid var(--vsc-border-input);color:var(--vsc-text-primary);border-radius:3px;height:26px;font-size:12px"><option>1 minute</option><option>5 minutes</option><option>15 minutes</option></select></div>
+            <button onClick="{{ closeSettings }}" style="margin-top:6px;height:28px;border-radius:3px;border:none;background:#1F513A;color:#fff;font-size:12px;font-weight:600;cursor:pointer">Retour aux tickets</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- TICKETS SIDEBAR CONTENT -->
+      <sc-if value="{{ sidebarIsTickets }}" hint-placeholder-val="{{ true }}">
+        <div style="flex:1;overflow:auto;min-height:0;display:flex;flex-direction:column">
+
+          <!-- demo state selector -->
+          <div style="padding:8px 12px;border-bottom:1px solid var(--vsc-border);display:flex;align-items:center;gap:6px">
+            <span style="font-size:10.5px;color:var(--vsc-text-secondary)">État:</span>
+            <select value="{{ demoState }}" onChange="{{ onDemoStateChange }}" style="flex:1;background:var(--vsc-bg-input);border:1px solid var(--vsc-border-input);color:var(--vsc-text-primary);border-radius:3px;height:22px;font-size:11px;padding:0 4px">
+              <sc-for list="{{ demoStateOptions }}" as="ds" hint-placeholder-count="8"><option value="{{ ds }}">{{ ds }}</option></sc-for>
+            </select>
+          </div>
+
+          <sc-if value="{{ isNormalState }}" hint-placeholder-val="{{ true }}">
+            <!-- mini dashboard -->
+            <div style="display:flex;padding:10px 12px;border-bottom:1px solid var(--vsc-border);gap:0">
+              <sc-for list="{{ miniStats }}" as="ms" hint-placeholder-count="4">
+                <div style="flex:1;text-align:center;border-right:1px solid var(--vsc-border)" style-hover="">
+                  <div style="font-size:15px;font-weight:800;color:{{ ms.color }}">{{ ms.value }}</div>
+                  <div style="font-size:9.5px;color:var(--vsc-text-secondary);margin-top:1px">{{ ms.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+
+            <!-- active ticket -->
+            <sc-if value="{{ hasActiveTicket }}" hint-placeholder-val="{{ true }}">
+              <div style="margin:10px 12px;padding:10px 11px;border-radius:6px;background:rgba(31,81,58,0.28);border:1px solid #1F513A">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+                  <span style="font-size:9.5px;font-weight:700;color:var(--vsc-accent-text);letter-spacing:0.05em">TICKET ACTIF</span>
+                  <span style="font-size:10px;color:var(--vsc-accent-text)">{{ activeTicketElapsed }}</span>
+                </div>
+                <div onClick="{{ openActiveTicketDetail }}" style="font-size:12.5px;font-weight:700;color:var(--vsc-text-primary);cursor:pointer">{{ activeTicket.id }} · {{ activeTicket.titre }}</div>
+                <div style="font-size:11px;color:var(--vsc-text-secondary);margin-top:3px;display:flex;align-items:center;gap:5px"><i data-lucide="git-branch" width="12" height="12"></i>{{ activeTicket.branch }}</div>
+                <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+                  <button onClick="{{ gitCreateBranch }}" style="font-size:10.5px;padding:3px 8px;border-radius:3px;border:1px solid var(--vsc-border-input);background:var(--vsc-bg-input);color:var(--vsc-text-muted);cursor:pointer">Créer branche</button>
+                  <button onClick="{{ gitAssocierCommit }}" style="font-size:10.5px;padding:3px 8px;border-radius:3px;border:1px solid var(--vsc-border-input);background:var(--vsc-bg-input);color:var(--vsc-text-muted);cursor:pointer">Associer commit</button>
+                  <button onClick="{{ gitVoirDiff }}" style="font-size:10.5px;padding:3px 8px;border-radius:3px;border:1px solid var(--vsc-border-input);background:var(--vsc-bg-input);color:var(--vsc-text-muted);cursor:pointer">Voir diff</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- search -->
+            <sc-if value="{{ showSearch }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:0 12px 10px">
+                <input value="{{ searchQuery }}" onChange="{{ onSearchChange }}" placeholder="Rechercher par ID ou titre..." style="width:100%;background:var(--vsc-bg-input);border:1px solid var(--vsc-border-input);color:var(--vsc-text-primary);border-radius:3px;height:26px;padding:0 8px;font-size:12px"></div>
+            </sc-if>
+
+            <!-- filters -->
+            <sc-if value="{{ showFilterRow }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 10px">
+                <sc-for list="{{ filterChips }}" as="fc" hint-placeholder-count="6">
+                  <div onClick="{{ fc.onClick }}" style="font-size:10.5px;padding:3px 9px;border-radius:10px;cursor:pointer;background:{{ fc.bg }};color:{{ fc.color }};font-weight:600">{{ fc.label }}</div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <div style="padding:6px 12px 4px;font-size:10.5px;font-weight:700;color:var(--vsc-text-secondary);text-transform:uppercase;letter-spacing:0.04em">Mes tickets ({{ filteredTickets.length }})</div>
+            <div style="flex:1;overflow:auto">
+              <sc-for list="{{ filteredTickets }}" as="t" hint-placeholder-count="6">
+<div onClick="{{ t.onOpen }}" style="padding:8px 12px;border-left:2px solid {{ t.borderColor }};cursor:pointer" style-hover="background:var(--vsc-bg-hover)">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline">
+                    <span style="font-size:11px;font-weight:700;color:var(--vsc-accent-text)">{{ t.id }}</span>
+                    <span style="font-size:9.5px;color:var(--vsc-text-secondary)">{{ t.date }}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--vsc-text-primary);margin:2px 0 5px;line-height:1.3">{{ t.titre }}</div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <span style="font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:8px;background:{{ t.prioBg }};color:{{ t.prioColor }}">{{ t.priorite }}</span>
+                    <span style="font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:8px;background:{{ t.statutBg }};color:{{ t.statutColor }}">{{ t.statut }}</span>
+                    <span style="font-size:9.5px;color:var(--vsc-text-secondary)">{{ t.projet }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isLoadingState }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--vsc-text-secondary)">
+              <i data-lucide="loader-2" width="20" height="20" style="animation:spin 1s linear infinite"></i>
+              <span style="font-size:12px">Chargement des tickets...</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isEmptyState }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--vsc-text-secondary);padding:20px;text-align:center">
+              <i data-lucide="inbox" width="26" height="26"></i>
+              <span style="font-size:12px">Aucun ticket assigné pour le moment</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isNetworkErrorState }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#e39a9a;padding:20px;text-align:center">
+              <i data-lucide="wifi-off" width="26" height="26"></i>
+              <span style="font-size:12px;color:#e39a9a">Impossible de contacter le serveur</span>
+              <button style="font-size:11px;padding:5px 12px;border-radius:3px;border:1px solid var(--vsc-border-input);background:var(--vsc-bg-input);color:var(--vsc-text-muted);cursor:pointer">Réessayer</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isSessionExpiredState }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--vsc-text-secondary);padding:20px;text-align:center">
+              <i data-lucide="lock" width="26" height="26"></i>
+              <span style="font-size:12px">Votre session a expiré</span>
+              <button style="font-size:11px;padding:5px 12px;border-radius:3px;border:none;background:#1F513A;color:#fff;cursor:pointer">Se reconnecter</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isUnauthenticatedState }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--vsc-text-secondary);padding:20px;text-align:center">
+              <i data-lucide="user-x" width="26" height="26"></i>
+              <span style="font-size:12px">Vous n'êtes pas connecté</span>
+              <button style="font-size:11px;padding:5px 12px;border-radius:3px;border:none;background:#1F513A;color:#fff;cursor:pointer">Se connecter</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isServerDownState }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--vsc-text-secondary);padding:20px;text-align:center">
+              <i data-lucide="server-crash" width="26" height="26"></i>
+              <span style="font-size:12px">Serveur indisponible, réessayez plus tard</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isSyncingState }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--vsc-text-secondary)">
+              <i data-lucide="refresh-cw" width="20" height="20" style="animation:spin 1s linear infinite;color:var(--vsc-accent-text)"></i>
+              <span style="font-size:12px">Synchronisation avec la plateforme...</span>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+
+    <!-- EDITOR AREA -->
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0;background:var(--vsc-bg-app)">
+      <div style="height:35px;flex:none;background:var(--vsc-bg-panel);display:flex;border-bottom:1px solid var(--vsc-border)">
+        <sc-for list="{{ openTabs }}" as="tab" hint-placeholder-count="3">
+          <div onClick="{{ tab.onClick }}" style="display:flex;align-items:center;gap:7px;padding:0 14px;height:100%;background:{{ tab.bg }};border-right:1px solid var(--vsc-border);cursor:pointer;color:{{ tab.color }};font-size:12.5px">
+            <i data-lucide="{{ tab.icon }}" width="14" height="14"></i>{{ tab.label }}
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="flex:1;overflow:auto;padding:26px 36px">
+
+        <!-- TICKET DETAIL WEBVIEW -->
+        <sc-if value="{{ isTicketDetailTab }}" hint-placeholder-val="{{ true }}">
+          <div style="max-width:820px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+              <div>
+                <div style="font-size:11.5px;font-weight:700;color:var(--vsc-accent-text);margin-bottom:4px">{{ detailTicket.id }}</div>
+                <div style="font-size:20px;font-weight:700;color:var(--vsc-text-primary)">{{ detailTicket.titre }}</div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;background:{{ detailTicket.statutBg }};color:{{ detailTicket.statutColor }}">{{ detailTicket.statut }}</span>
+                <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;background:{{ detailTicket.prioBg }};color:{{ detailTicket.prioColor }}">{{ detailTicket.priorite }}</span>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:22px;flex-wrap:wrap;font-size:12px;color:var(--vsc-text-secondary);margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--vsc-border)">
+              <span>Projet : <span style="color:var(--vsc-text-muted)">{{ detailTicket.projet }}</span></span>
+              <span>Auteur : <span style="color:var(--vsc-text-muted)">{{ detailTicket.auteur }}</span></span>
+              <span>Assigné à : <span style="color:var(--vsc-text-muted)">{{ detailTicket.assigneA }}</span></span>
+              <span>Créé le : <span style="color:var(--vsc-text-muted)">{{ detailTicket.date }}</span></span>
+              <span>Environnement : <span style="color:var(--vsc-text-muted)">{{ detailTicket.environnement }}</span></span>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px">
+              <button onClick="{{ actionAccepter }}" style="font-size:12px;padding:7px 14px;border-radius:4px;border:1px solid var(--vsc-border-input);background:var(--vsc-bg-raised);color:var(--vsc-text-primary);cursor:pointer">Accepter</button>
+              <button onClick="{{ actionCommencer }}" style="font-size:12px;padding:7px 14px;border-radius:4px;border:none;background:#1F513A;color:#fff;cursor:pointer;font-weight:600">Commencer le traitement</button>
+              <button onClick="{{ actionAttente }}" style="font-size:12px;padding:7px 14px;border-radius:4px;border:1px solid var(--vsc-border-input);background:var(--vsc-bg-raised);color:var(--vsc-text-primary);cursor:pointer">Mettre en attente</button>
+              <button onClick="{{ actionInfo }}" style="font-size:12px;padding:7px 14px;border-radius:4px;border:1px solid var(--vsc-border-input);background:var(--vsc-bg-raised);color:var(--vsc-text-primary);cursor:pointer">Demander des infos</button>
+              <button onClick="{{ actionCorrige }}" style="font-size:12px;padding:7px 14px;border-radius:4px;border:1px solid var(--vsc-border-input);background:var(--vsc-bg-raised);color:var(--vsc-text-primary);cursor:pointer">Marquer corrigé</button>
+              <button onClick="{{ goToSubmit }}" style="font-size:12px;padding:7px 14px;border-radius:4px;border:1px solid var(--vsc-accent-text);background:transparent;color:var(--vsc-accent-text);cursor:pointer;font-weight:600">Soumettre pour validation</button>
+            </div>
+
+            <div style="display:flex;gap:6px;border-bottom:1px solid var(--vsc-border);margin-bottom:18px">
+              <sc-for list="{{ detailSections }}" as="sec" hint-placeholder-count="6">
+                <div onClick="{{ sec.onClick }}" style="padding:8px 4px;margin-right:18px;font-size:12.5px;font-weight:600;cursor:pointer;color:{{ sec.color }};border-bottom:2px solid {{ sec.border }}">{{ sec.label }}</div>
+              </sc-for>
+            </div>
+
+            <sc-if value="{{ isSectionOverview }}" hint-placeholder-val="{{ true }}">
+              <div style="font-size:13px;color:var(--vsc-text-muted);line-height:1.7">{{ detailTicket.description }}</div>
+            </sc-if>
+            <sc-if value="{{ isSectionDescription }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:13px;color:var(--vsc-text-muted);line-height:1.7;margin-bottom:18px">{{ detailTicket.description }}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                <div style="background:var(--vsc-bg-panel);border:1px solid var(--vsc-border);border-radius:6px;padding:14px"><div style="font-size:11px;font-weight:700;color:var(--vsc-text-secondary);margin-bottom:6px;text-transform:uppercase">Résultat attendu</div><div style="font-size:12.5px;color:var(--vsc-text-muted);line-height:1.5">{{ detailTicket.expected }}</div></div>
+                <div style="background:var(--vsc-bg-panel);border:1px solid var(--vsc-border);border-radius:6px;padding:14px"><div style="font-size:11px;font-weight:700;color:var(--vsc-text-secondary);margin-bottom:6px;text-transform:uppercase">Résultat obtenu</div><div style="font-size:12.5px;color:var(--vsc-text-muted);line-height:1.5">{{ detailTicket.actual }}</div></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ isSectionRepro }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <sc-for list="{{ detailTicket.steps }}" as="step" hint-placeholder-count="3">
+                  <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:20px;height:20px;border-radius:50%;background:#1F513A;color:var(--vsc-accent-text);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{ $index }}</div><div style="font-size:13px;color:var(--vsc-text-muted);padding-top:1px">{{ step }}</div></div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ isSectionAttachments }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{ detailTicket.attachments }}" as="att" hint-placeholder-count="2">
+                  <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--vsc-bg-panel);border:1px solid var(--vsc-border);border-radius:6px"><i data-lucide="paperclip" width="14" height="14" style="color:var(--vsc-text-secondary)"></i><span style="font-size:12.5px;color:var(--vsc-text-muted)">{{ att }}</span></div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ isSectionActivity }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:0">
+                <sc-for list="{{ detailTicket.history }}" as="h" hint-placeholder-count="3">
+                  <div style="display:flex;gap:12px">
+                    <div style="display:flex;flex-direction:column;align-items:center"><div style="width:7px;height:7px;border-radius:50%;background:#1F513A;margin-top:5px"></div><div style="width:1.5px;flex:1;background:var(--vsc-border)"></div></div>
+                    <div style="padding-bottom:16px"><div style="font-size:12.5px;color:var(--vsc-text-muted)"><span style="font-weight:700;color:var(--vsc-text-primary)">{{ h.user }}</span> {{ h.action }}</div><div style="font-size:11px;color:var(--vsc-text-secondary);margin-top:2px">{{ h.date }}</div></div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ isSectionIA }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:12.5px;color:var(--vsc-text-secondary);padding:16px;background:var(--vsc-bg-panel);border:1px solid var(--vsc-border);border-radius:6px">Ouvrez l'onglet <span style="color:var(--vsc-accent-text);font-weight:600">Assistant IA</span> pour analyser ce ticket avec le contexte du workspace.</div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- AGENT IA WEBVIEW -->
+        <sc-if value="{{ isAiTab }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:760px;display:flex;flex-direction:column;height:100%">
+            <div style="font-size:16px;font-weight:700;color:var(--vsc-text-primary);margin-bottom:4px;display:flex;align-items:center;gap:8px"><i data-lucide="sparkles" width="18" height="18" style="color:var(--vsc-accent-text)"></i>Assistant IA</div>
+            <div style="font-size:12px;color:var(--vsc-text-secondary);margin-bottom:14px">Contexte : {{ detailTicket.id }} · {{ detailTicket.titre }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+              <span style="font-size:10.5px;padding:3px 9px;border-radius:10px;background:var(--vsc-bg-raised);color:var(--vsc-text-muted);display:flex;align-items:center;gap:5px"><i data-lucide="file-code" width="11" height="11"></i>auth.service.ts</span>
+              <span style="font-size:10.5px;padding:3px 9px;border-radius:10px;background:var(--vsc-bg-raised);color:var(--vsc-text-muted);display:flex;align-items:center;gap:5px"><i data-lucide="file-code" width="11" height="11"></i>login.controller.ts</span>
+              <span style="font-size:10.5px;padding:3px 9px;border-radius:10px;background:var(--vsc-bg-raised);color:var(--vsc-text-muted);display:flex;align-items:center;gap:5px"><i data-lucide="git-branch" width="11" height="11"></i>{{ activeTicket.branch }}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px">
+              <sc-for list="{{ aiActions }}" as="aa" hint-placeholder-count="7">
+                <button onClick="{{ aa.onClick }}" style="font-size:11.5px;padding:6px 11px;border-radius:5px;border:1px solid var(--vsc-border-input);background:var(--vsc-bg-panel);color:var(--vsc-text-muted);cursor:pointer" style-hover="background:var(--vsc-bg-raised);border-color:#1F513A">{{ aa.label }}</button>
+              </sc-for>
+            </div>
+            <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;margin-bottom:14px">
+              <sc-for list="{{ aiMessages }}" as="msg" hint-placeholder-count="2">
+                <div style="display:flex;gap:10px;justify-content:{{ msg.justify }}">
+                  <div style="max-width:80%;background:{{ msg.bg }};border-radius:8px;padding:10px 13px;font-size:12.5px;color:{{ msg.color }};line-height:1.5;white-space:pre-line">{{ msg.text }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex;gap:8px">
+              <input value="{{ aiDraft }}" onChange="{{ onAiDraft }}" placeholder="Demander autre chose à l'assistant..." style="flex:1;background:var(--vsc-bg-input);border:1px solid var(--vsc-border-input);color:var(--vsc-text-primary);border-radius:5px;height:34px;padding:0 10px;font-size:12.5px">
+              <button onClick="{{ sendAiMessage }}" style="width:34px;height:34px;border-radius:5px;border:none;background:#1F513A;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center"><i data-lucide="send" width="15" height="15"></i></button>
+            </div>
+            <div style="font-size:10.5px;color:var(--vsc-text-tertiary);margin-top:8px">L'IA ne modifie jamais le code sans validation explicite.</div>
+          </div>
+        </sc-if>
+
+        <!-- SUBMIT CORRECTION WEBVIEW -->
+        <sc-if value="{{ isSubmitTab }}" hint-placeholder-val="{{ false }}">
+          <div style="max-width:640px">
+            <div style="font-size:16px;font-weight:700;color:var(--vsc-text-primary);margin-bottom:4px">Soumettre la correction</div>
+            <div style="font-size:12px;color:var(--vsc-text-secondary);margin-bottom:20px">{{ detailTicket.id }} · {{ detailTicket.titre }}</div>
+            <div style="display:flex;flex-direction:column;gap:16px">
+              <div><label style="font-size:11.5px;color:var(--vsc-text-muted);display:block;margin-bottom:6px">Résumé de la correction</label><textarea value="{{ submitForm.resume }}" onChange="{{ onSubmitResume }}" rows="3" style="width:100%;background:var(--vsc-bg-input);border:1px solid var(--vsc-border-input);color:var(--vsc-text-primary);border-radius:4px;padding:8px 10px;font-size:12.5px;resize:vertical"></textarea></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div><label style="font-size:11.5px;color:var(--vsc-text-muted);display:block;margin-bottom:6px">Branche Git</label><input value="{{ activeTicket.branch }}" readOnly="{{ true }}" style="width:100%;background:var(--vsc-bg-raised);border:1px solid var(--vsc-border-input);color:var(--vsc-text-secondary);border-radius:4px;height:30px;padding:0 10px;font-size:12.5px"></div>
+                <div><label style="font-size:11.5px;color:var(--vsc-text-muted);display:block;margin-bottom:6px">Commits associés</label><input value="{{ submitForm.commits }}" onChange="{{ onSubmitCommits }}" placeholder="a3f21c, 9be04d" style="width:100%;background:var(--vsc-bg-input);border:1px solid var(--vsc-border-input);color:var(--vsc-text-primary);border-radius:4px;height:30px;padding:0 10px;font-size:12.5px"></div>
+              </div>
+              <div><label style="font-size:11.5px;color:var(--vsc-text-muted);display:block;margin-bottom:6px">Fichiers modifiés</label><input value="{{ submitForm.fichiers }}" onChange="{{ onSubmitFichiers }}" placeholder="auth.service.ts, login.controller.ts" style="width:100%;background:var(--vsc-bg-input);border:1px solid var(--vsc-border-input);color:var(--vsc-text-primary);border-radius:4px;height:30px;padding:0 10px;font-size:12.5px"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div><label style="font-size:11.5px;color:var(--vsc-text-muted);display:block;margin-bottom:6px">Tests effectués</label><input value="{{ submitForm.tests }}" onChange="{{ onSubmitTests }}" placeholder="Tests unitaires, test manuel" style="width:100%;background:var(--vsc-bg-input);border:1px solid var(--vsc-border-input);color:var(--vsc-text-primary);border-radius:4px;height:30px;padding:0 10px;font-size:12.5px"></div>
+                <div><label style="font-size:11.5px;color:var(--vsc-text-muted);display:block;margin-bottom:6px">Résultat des tests</label><select value="{{ submitForm.resultat }}" onChange="{{ onSubmitResultat }}" style="width:100%;background:var(--vsc-bg-input);border:1px solid var(--vsc-border-input);color:var(--vsc-text-primary);border-radius:4px;height:30px;font-size:12.5px"><option>Réussi</option><option>Échoué</option><option>Partiel</option></select></div>
+              </div>
+              <div><label style="font-size:11.5px;color:var(--vsc-text-muted);display:block;margin-bottom:6px">Commentaire pour le technicien / manager</label><textarea value="{{ submitForm.commentaire }}" onChange="{{ onSubmitCommentaire }}" rows="2" style="width:100%;background:var(--vsc-bg-input);border:1px solid var(--vsc-border-input);color:var(--vsc-text-primary);border-radius:4px;padding:8px 10px;font-size:12.5px;resize:vertical"></textarea></div>
+              <button onClick="{{ submitCorrection }}" style="align-self:flex-start;height:36px;padding:0 20px;border-radius:5px;border:none;background:#1F513A;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Soumettre pour validation</button>
+            </div>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div style="height:22px;flex:none;background:#1F513A;display:flex;align-items:center;padding:0 12px;gap:16px;font-size:11px;color:#e8f3ec">
+    <span style="display:flex;align-items:center;gap:5px"><i data-lucide="git-branch" width="12" height="12"></i>{{ activeTicket.branch }}</span>
+    <span style="display:flex;align-items:center;gap:5px"><i data-lucide="ticket" width="12" height="12"></i>{{ activeTicket.id }} actif</span>
+    <span style="margin-left:auto;display:flex;align-items:center;gap:5px"><span style="width:6px;height:6px;border-radius:50%;background:#A8D5BA;display:inline-block"></span>{{ syncLabel }}</span>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div style="position:fixed;bottom:44px;right:14px;display:flex;flex-direction:column;gap:8px;z-index:50;width:300px;pointer-events:none">
+    <sc-for list="{{ notifications }}" as="n" hint-placeholder-count="1">
+      <div style="background:var(--vsc-bg-panel);border:1px solid var(--vsc-border-input);border-left:3px solid #1F513A;border-radius:4px;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,0.4);display:flex;gap:10px;align-items:flex-start;pointer-events:auto">
+        <i data-lucide="{{ n.icon }}" width="15" height="15" style="color:var(--vsc-accent-text);margin-top:1px"></i>
+        <div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--vsc-text-primary)">{{ n.title }}</div><div style="font-size:11.5px;color:#a8a8a8;margin-top:2px">{{ n.body }}</div></div>
+        <div onClick="{{ n.onDismiss }}" style="cursor:pointer;color:var(--vsc-text-secondary)"><i data-lucide="x" width="13" height="13"></i></div>
+      </div>
+    </sc-for>
+  </div>
+
+  <helmet><style>@keyframes spin{to{transform:rotate(360deg)}}</style></helmet>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const THEMES = {
+  dark: {bgApp:'#1e1e1e',bgPanel:'#252526',bgTitlebar:'#323233',bgActivitybar:'#333333',bgRaised:'#2d2d2d',bgInput:'#3c3c3c',border:'#333333',borderInput:'#4a4a4a',bgHover:'#37373d',textPrimary:'#e6e6e6',textMuted:'#c5c5c5',textSecondary:'#8a8a8a',textTertiary:'#6a6a6a',iconActive:'#ffffff',accentText:'#A8D5BA'},
+  light: {bgApp:'#ffffff',bgPanel:'#f3f3f3',bgTitlebar:'#dddddd',bgActivitybar:'#ececec',bgRaised:'#e8e8e8',bgInput:'#ffffff',border:'#e0e0e0',borderInput:'#cecece',bgHover:'#e2e2e2',textPrimary:'#3b3b3b',textMuted:'#4a4a4a',textSecondary:'#6f6f6f',textTertiary:'#9a9a9a',iconActive:'#1a1a1a',accentText:'#1F513A'}
+};
+const PRIO_COLORS = {'Haute':{bg:'#4b2626',color:'#e39a9a'},'Moyenne':{bg:'#4b3f1f',color:'#e0c27a'},'Basse':{bg:'#1f3d2c',color:'#8fd3a8'}};
+const STATUT_COLORS = {'Assigné':{bg:'#33383d',color:'#c5c5c5'},'En cours':{bg:'#1f3d2c',color:'#8fd3a8'},'En attente':{bg:'#4b3f1f',color:'#e0c27a'},'Corrigé':{bg:'#1f513a',color:'#A8D5BA'}};
+
+function buildTickets(){
+  const raw = [
+    {id:'#DEV-042',titre:"Erreur lors de l'authentification",priorite:'Haute',statut:'Assigné',projet:'Application Client',date:'10 juil.',
+     auteur:'Amadou Diallo (technicien)', assigneA:'Sékou Traoré', environnement:'Production — iOS 17, App v2.4.1',
+     description:"Les utilisateurs signalent une déconnexion inattendue lors de la validation du code OTP, empêchant l'accès à l'application après plusieurs tentatives d'authentification.",
+     expected:"L'utilisateur est authentifié et redirigé vers le tableau de bord après saisie du code OTP valide.",
+     actual:"Une erreur 401 est renvoyée même avec un code OTP valide, la session n'est jamais créée.",
+     steps:["Ouvrir l'application et saisir les identifiants","Recevoir et saisir le code OTP reçu par SMS","Valider le formulaire d'authentification"],
+     attachments:['capture-erreur-401.png','logs-auth-service.txt'],
+     history:[{user:'Amadou Diallo',action:'a créé le ticket',date:'10 juil. 09:14'},{user:'Sékou Traoré',action:'a accepté le ticket',date:'10 juil. 11:02'}],
+     branch:'fix/DEV-042-authentication-error'},
+    {id:'#DEV-041',titre:'Timeout API paiement',priorite:'Haute',statut:'En cours',projet:'Application Client',date:'08 juil.'},
+    {id:'#DEV-039',titre:'Bug affichage tableau de bord',priorite:'Moyenne',statut:'En cours',projet:'Portail Manager',date:'05 juil.'},
+    {id:'#DEV-037',titre:'Erreur export PDF',priorite:'Moyenne',statut:'En attente',projet:'Portail Manager',date:'02 juil.'},
+    {id:'#DEV-035',titre:'Crash application mobile',priorite:'Haute',statut:'Assigné',projet:'App Mobile Technicien',date:'29 juin'},
+    {id:'#DEV-033',titre:'Notification en double',priorite:'Basse',statut:'Corrigé',projet:'App Mobile Technicien',date:'25 juin'},
+    {id:'#DEV-031',titre:'Lenteur chargement planning',priorite:'Moyenne',statut:'Corrigé',projet:'Portail Manager',date:'20 juin'},
+    {id:'#DEV-028',titre:'Session expirée trop tôt',priorite:'Basse',statut:'Assigné',projet:'Application Client',date:'15 juin'}
+  ];
+  return raw.map(t=>({
+    auteur:'Technicien terrain', assigneA:'Sékou Traoré', environnement:'Production',
+    description:"Ticket remonté par un technicien depuis le terrain, à analyser et corriger.",
+    expected:'Comportement attendu conforme aux spécifications.', actual:'Comportement observé différent, à corriger.',
+    steps:['Reproduire le contexte utilisateur','Déclencher l\u2019action concernée','Observer le résultat inattendu'],
+    attachments:['contexte.txt'],
+    history:[{user:t.auteur||'Technicien',action:'a créé le ticket',date:t.date}],
+    branch:'fix/'+t.id.replace('#','').toLowerCase()+'-correction',
+    ...t
+  }));
+}
+
+class Component extends DCLogic {
+  state = {
+    tickets: buildTickets(), filter:'Tous', searchQuery:'', showSearch:false, showFilterRow:false,
+    sidebarMode:'tickets', demoState:'Normal', theme:'light',
+    activeTicketId:'#DEV-042', selectedTicketId:'#DEV-042',
+    activeTab:'detail', detailSection:'overview',
+    aiMessages:[
+      {role:'user', text:'Analyse ce ticket et propose une stratégie de correction.'},
+      {role:'ai', text:"Le code OTP semble valide côté client mais le service d'authentification renvoie 401. Fichiers probablement concernés : auth.service.ts, login.controller.ts. Stratégie proposée : vérifier l'expiration du token OTP côté serveur avant validation du code."}
+    ],
+    aiDraft:'', submitForm:{resume:'',commits:'',fichiers:'',tests:'',resultat:'Réussi',commentaire:''},
+    notifications:[{icon:'ticket', title:'Nouveau ticket assigné', body:'#DEV-045 — Erreur de synchronisation planning'}]
+  };
+
+  componentDidMount(){
+    this.renderIcons();
+    this.state.notifications.forEach(n=>{
+      setTimeout(()=>{ this.setState({notifications: this.state.notifications.filter(x=>x!==n)}); }, 5000);
+    });
+  }
+  componentDidUpdate(){ this.renderIcons(); }
+  renderIcons(){ if(window.lucide && window.lucide.createIcons) window.lucide.createIcons(); }
+
+  renderVals(){
+    const s = this.state;
+    const t = THEMES[s.theme];
+    const themeVars = `--vsc-bg-app:${t.bgApp};--vsc-bg-panel:${t.bgPanel};--vsc-bg-titlebar:${t.bgTitlebar};--vsc-bg-activitybar:${t.bgActivitybar};--vsc-bg-raised:${t.bgRaised};--vsc-bg-input:${t.bgInput};--vsc-border:${t.border};--vsc-border-input:${t.borderInput};--vsc-bg-hover:${t.bgHover};--vsc-text-primary:${t.textPrimary};--vsc-text-muted:${t.textMuted};--vsc-text-secondary:${t.textSecondary};--vsc-text-tertiary:${t.textTertiary};--vsc-accent-text:${t.accentText};`;
+    const activityIcons = [
+      {icon:'files', label:'Explorateur', color:t.textMuted, accent:'transparent', onClick:()=>{}},
+      {icon:'search', label:'Recherche', color:t.textMuted, accent:'transparent', onClick:()=>{}},
+      {icon:'git-branch', label:'Source Control', color:t.textMuted, accent:'transparent', onClick:()=>{}},
+      {icon:'ticket', label:'Canopée Tickets', color:t.iconActive, accent:'#A8D5BA', onClick:()=>{}},
+      {icon:'puzzle', label:'Extensions', color:t.textMuted, accent:'transparent', onClick:()=>{}}
+    ];
+
+    const counts = {assignes:0, urgent:0, encours:0, attente:0};
+    s.tickets.forEach(t=>{ if(t.statut==='Assigné') counts.assignes++; if(t.priorite==='Haute') counts.urgent++; if(t.statut==='En cours') counts.encours++; if(t.statut==='En attente') counts.attente++; });
+    const miniStats = [
+      {label:'Assignés', value:counts.assignes, color:t.textMuted},
+      {label:'Urgents', value:counts.urgent, color:'#e39a9a'},
+      {label:'En cours', value:counts.encours, color:'#8fd3a8'},
+      {label:'En attente', value:counts.attente, color:'#e0c27a'}
+    ];
+
+    const filterDefs = ['Tous','Assignés','En cours','En attente','Corrigés','Urgents'];
+    const filterChips = filterDefs.map(f=>({
+      label:f, onClick:()=>this.setState({filter:f}),
+      bg: s.filter===f ? '#1F513A' : t.bgRaised, color: s.filter===f ? '#ffffff' : t.textMuted
+    }));
+
+    let filteredTickets = s.tickets.filter(t=>{
+      if(s.filter==='Assignés') return t.statut==='Assigné';
+      if(s.filter==='En cours') return t.statut==='En cours';
+      if(s.filter==='En attente') return t.statut==='En attente';
+      if(s.filter==='Corrigés') return t.statut==='Corrigé';
+      if(s.filter==='Urgents') return t.priorite==='Haute';
+      return true;
+    });
+    if(s.searchQuery.trim()){
+      const q = s.searchQuery.toLowerCase();
+      filteredTickets = filteredTickets.filter(t=>t.id.toLowerCase().includes(q) || t.titre.toLowerCase().includes(q));
+    }
+    filteredTickets = filteredTickets.map(t=>{
+      const pc = PRIO_COLORS[t.priorite], sc = STATUT_COLORS[t.statut];
+      return {...t, prioBg:pc.bg, prioColor:pc.color, statutBg:sc.bg, statutColor:sc.color,
+        borderColor: t.id===s.activeTicketId ? '#A8D5BA' : 'transparent',
+        onOpen: ()=>this.setState({selectedTicketId:t.id, activeTab:'detail'})};
+    });
+
+    const activeTicket = s.tickets.find(t=>t.id===s.activeTicketId) || s.tickets[0];
+    const rawDetail = s.tickets.find(t=>t.id===s.selectedTicketId) || s.tickets[0];
+    const pcD = PRIO_COLORS[rawDetail.priorite], scD = STATUT_COLORS[rawDetail.statut];
+    const detailTicket = {...rawDetail, prioBg:pcD.bg, prioColor:pcD.color, statutBg:scD.bg, statutColor:scD.color};
+
+    const sectionDefs = [
+      {key:'overview',label:"Vue d'ensemble"},{key:'description',label:'Description'},{key:'repro',label:'Reproduction'},
+      {key:'attachments',label:'Pièces jointes'},{key:'activity',label:'Activité'},{key:'ia',label:'Agent IA'}
+    ];
+    const detailSections = sectionDefs.map(sec=>({
+      label:sec.label, onClick:()=>this.setState({detailSection:sec.key}),
+      color: s.detailSection===sec.key ? t.textPrimary : t.textSecondary, border: s.detailSection===sec.key ? t.accentText : 'transparent'
+    }));
+
+    const openTabs = [
+      {label: detailTicket.id, icon:'ticket', onClick:()=>this.setState({activeTab:'detail'}), bg: s.activeTab==='detail'?t.bgApp:t.bgRaised, color: s.activeTab==='detail'?t.textPrimary:t.textSecondary},
+      {label:'Assistant IA', icon:'sparkles', onClick:()=>this.setState({activeTab:'ia'}), bg: s.activeTab==='ia'?t.bgApp:t.bgRaised, color: s.activeTab==='ia'?t.textPrimary:t.textSecondary},
+      {label:'Soumettre correction', icon:'upload', onClick:()=>this.setState({activeTab:'submit'}), bg: s.activeTab==='submit'?t.bgApp:t.bgRaised, color: s.activeTab==='submit'?t.textPrimary:t.textSecondary}
+    ];
+
+    const aiActions = [
+      {label:'Analyser le ticket', onClick:()=>this.addAiResponse("Ticket analysé : incohérence de validation du token OTP côté service d'authentification.")},
+      {label:'Résumer', onClick:()=>this.addAiResponse("Résumé : les utilisateurs sont déconnectés après un OTP valide à cause d'une erreur 401 côté serveur.")},
+      {label:"Expliquer l'erreur", onClick:()=>this.addAiResponse("L'erreur 401 provient probablement d'une expiration prématurée du token côté auth.service.ts.")},
+      {label:'Rechercher fichiers concernés', onClick:()=>this.addAiResponse("Fichiers potentiellement concernés : auth.service.ts, login.controller.ts, otp.validator.ts.")},
+      {label:'Proposer une stratégie', onClick:()=>this.addAiResponse("Stratégie proposée : allonger la fenêtre de validité du token OTP et ajouter un log d'expiration.")},
+      {label:'Générer des tests', onClick:()=>this.addAiResponse("Tests suggérés : validation OTP à la limite d'expiration, OTP invalide, OTP expiré.")},
+      {label:'Analyser les modifications', onClick:()=>this.addAiResponse("Aucune modification détectée pour le moment dans la branche active.")}
+    ];
+
+    const aiMessages = s.aiMessages.map(m=>({
+      text:m.text, justify: m.role==='user' ? 'flex-end' : 'flex-start',
+      bg: m.role==='user' ? '#1F513A' : t.bgRaised, color: m.role==='user' ? '#ffffff' : t.textMuted
+    }));
+
+    return {
+      themeVars, toggleTheme: ()=>this.setState({theme: s.theme==='dark'?'light':'dark'}), themeIcon: s.theme==='dark' ? 'sun' : 'moon',
+      activityIcons,
+      searchBg: s.showSearch ? '#37373d' : 'transparent', filterBg: s.showFilterRow ? '#37373d' : 'transparent',
+      settingsBg: s.sidebarMode==='settings' ? '#37373d' : 'transparent',
+      toggleSearch: ()=>this.setState({showSearch:!s.showSearch}), toggleFilterRow: ()=>this.setState({showFilterRow:!s.showFilterRow}),
+      openSettings: ()=>this.setState({sidebarMode:'settings'}), closeSettings: ()=>this.setState({sidebarMode:'tickets'}),
+      onRefresh: ()=>{}, syncLabel: 'Synchronisé à l\u2019instant',
+      sidebarIsSettings: s.sidebarMode==='settings', sidebarIsTickets: s.sidebarMode==='tickets',
+
+      demoState: s.demoState, demoStateOptions:['Normal','Chargement','Aucune donnée','Erreur réseau','Session expirée','Non authentifié','Serveur indisponible','Synchronisation'],
+      onDemoStateChange: e=>this.setState({demoState:e.target.value}),
+      isNormalState: s.demoState==='Normal', isLoadingState: s.demoState==='Chargement', isEmptyState: s.demoState==='Aucune donnée',
+      isNetworkErrorState: s.demoState==='Erreur réseau', isSessionExpiredState: s.demoState==='Session expirée',
+      isUnauthenticatedState: s.demoState==='Non authentifié', isServerDownState: s.demoState==='Serveur indisponible',
+      isSyncingState: s.demoState==='Synchronisation',
+
+      miniStats, hasActiveTicket: !!activeTicket, activeTicket, activeTicketElapsed:'1h 24min',
+      openActiveTicketDetail: ()=>this.setState({selectedTicketId:s.activeTicketId, activeTab:'detail'}),
+      gitCreateBranch: ()=>{}, gitAssocierCommit: ()=>{}, gitVoirDiff: ()=>{},
+
+      showSearch: s.showSearch, searchQuery: s.searchQuery, onSearchChange: e=>this.setState({searchQuery:e.target.value}),
+      showFilterRow: s.showFilterRow, filterChips, filteredTickets,
+
+      openTabs, isTicketDetailTab: s.activeTab==='detail', isAiTab: s.activeTab==='ia', isSubmitTab: s.activeTab==='submit',
+      detailTicket, detailSections,
+      isSectionOverview: s.detailSection==='overview', isSectionDescription: s.detailSection==='description',
+      isSectionRepro: s.detailSection==='repro', isSectionAttachments: s.detailSection==='attachments',
+      isSectionActivity: s.detailSection==='activity', isSectionIA: s.detailSection==='ia',
+
+      actionAccepter: ()=>this.pushNotification('info-circle','Ticket accepté', detailTicket.id+' a été accepté.'),
+      actionCommencer: ()=>{ this.setState({activeTicketId:s.selectedTicketId}); this.pushNotification('play','Traitement démarré', detailTicket.id+' est maintenant en cours.'); },
+      actionAttente: ()=>this.pushNotification('pause','Ticket en attente', detailTicket.id+' mis en attente.'),
+      actionInfo: ()=>this.pushNotification('message-circle-question','Informations demandées', 'Demande envoyée à '+detailTicket.auteur+'.'),
+      actionCorrige: ()=>this.pushNotification('check-circle-2','Ticket marqué corrigé', detailTicket.id+' est prêt pour validation.'),
+      goToSubmit: ()=>this.setState({activeTab:'submit'}),
+
+      aiActions, aiMessages, aiDraft: s.aiDraft, onAiDraft: e=>this.setState({aiDraft:e.target.value}),
+      sendAiMessage: ()=>{
+        if(!s.aiDraft.trim()) return;
+        this.setState({aiMessages:[...s.aiMessages, {role:'user',text:s.aiDraft}, {role:'ai',text:"Analyse en cours à partir du contexte du ticket et du workspace..."}], aiDraft:''});
+      },
+
+      submitForm: s.submitForm,
+      onSubmitResume: e=>this.setState({submitForm:{...s.submitForm,resume:e.target.value}}),
+      onSubmitCommits: e=>this.setState({submitForm:{...s.submitForm,commits:e.target.value}}),
+      onSubmitFichiers: e=>this.setState({submitForm:{...s.submitForm,fichiers:e.target.value}}),
+      onSubmitTests: e=>this.setState({submitForm:{...s.submitForm,tests:e.target.value}}),
+      onSubmitResultat: e=>this.setState({submitForm:{...s.submitForm,resultat:e.target.value}}),
+      onSubmitCommentaire: e=>this.setState({submitForm:{...s.submitForm,commentaire:e.target.value}}),
+      submitCorrection: ()=>{
+        this.pushNotification('check-circle-2','Correction soumise', detailTicket.id+' envoyé pour validation.');
+        this.setState({submitForm:{resume:'',commits:'',fichiers:'',tests:'',resultat:'Réussi',commentaire:''}, activeTab:'detail'});
+      },
+
+      notifications: s.notifications.map((n,i)=>({...n, onDismiss:()=>this.setState({notifications:s.notifications.filter((_,idx)=>idx!==i)})}))
+    };
+  }
+
+  addAiResponse(text){
+    this.setState({aiMessages:[...this.state.aiMessages, {role:'ai', text}]});
+  }
+  pushNotification(icon,title,body){
+    const n = {icon,title,body};
+    this.setState({notifications:[...this.state.notifications, n]});
+    setTimeout(()=>{ this.setState({notifications:this.state.notifications.filter(x=>x!==n)}); }, 4500);
+  }
+}
+</script>
+</body>
+</html>

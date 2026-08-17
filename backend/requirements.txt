@@ -1,0 +1,24 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pydantic==2.13.4
+PyJWT==2.13.0
+python-dotenv==1.0.1
+python-multipart==0.0.9
+# Génération des diagrammes du dashboard côté serveur (voir app/routers/charts.py) —
+# le frontend ne dessine plus les graphiques, il affiche les images produites ici.
+matplotlib==3.9.2
+# Génération du PDF imprimable du rapport de mission (voir app/routers/rapports.py::rapport_pdf).
+reportlab==4.2.5
+# Export réel des missions en tableur (voir app/routers/missions.py::export_missions_xlsx).
+openpyxl==3.1.5
+# Authentification réelle (voir app/routers/web_auth.py). Version récente
+# nécessaire : 2.9.x rejette le nouveau format de clé Supabase
+# (sb_publishable_.../sb_secret_...), seul le préfixe JWT "ey..." passait.
+supabase==2.31.0
+# Envoi de l'email d'évaluation via Resend (voir app/services/notifications.py).
+httpx==0.27.2
+# Lecture des documents Word (.docx) pour l'import de points -> tickets de retour dev
+# (voir app/routers/ext_tickets.py::import_preview).
+python-docx==1.2.0
+# Tests (unitaires + intégration). Dépendance de DÉVELOPPEMENT uniquement — voir tests/.
+pytest==9.1.1

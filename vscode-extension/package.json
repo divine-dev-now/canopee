@@ -1,0 +1,134 @@
+{
+  "name": "canopee-tickets",
+  "displayName": "CONTEOPRO SAV",
+  "description": "Gérez vos tickets de développement CONTEOPRO SAV directement depuis VS Code : liste, détail, actions de workflow, assistant IA et soumission de correction.",
+  "version": "0.1.0",
+  "publisher": "canopee",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "canopeeTickets",
+          "title": "CONTEOPRO SAV",
+          "icon": "resources/activity-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "canopeeTickets": [
+        {
+          "id": "canopeeTickets.sidebar",
+          "name": "Tickets",
+          "type": "webview",
+          "icon": "resources/activity-icon.svg",
+          "contextualTitle": "CONTEOPRO SAV"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "canopeeTickets.connect",
+        "title": "Se connecter",
+        "category": "CONTEOPRO SAV"
+      },
+      {
+        "command": "canopeeTickets.disconnect",
+        "title": "Se déconnecter",
+        "category": "CONTEOPRO SAV"
+      },
+      {
+        "command": "canopeeTickets.refresh",
+        "title": "Actualiser les tickets",
+        "category": "CONTEOPRO SAV",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "canopeeTickets.openSettings",
+        "title": "Ouvrir les paramètres",
+        "category": "CONTEOPRO SAV"
+      },
+      {
+        "command": "canopeeTickets.openTicket",
+        "title": "Ouvrir un ticket",
+        "category": "CONTEOPRO SAV"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "canopeeTickets.refresh",
+          "when": "view == canopeeTickets.sidebar",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CONTEOPRO SAV",
+      "properties": {
+        "canopeeTickets.platformUrl": {
+          "type": "string",
+          "default": "http://localhost:8000",
+          "description": "URL de base de la plateforme CONTEOPRO SAV (API REST attendue sous <url>/api/v1). En local : http://localhost:8000."
+        },
+        "canopeeTickets.notifyNewTickets": {
+          "type": "boolean",
+          "default": true,
+          "description": "Afficher une notification lorsqu'un nouveau ticket est assigné."
+        },
+        "canopeeTickets.autoSync": {
+          "type": "boolean",
+          "default": true,
+          "description": "Synchroniser automatiquement les tickets avec la plateforme."
+        },
+        "canopeeTickets.syncInterval": {
+          "type": "string",
+          "enum": [
+            "1",
+            "5",
+            "15"
+          ],
+          "enumItemLabels": [
+            "1 minute",
+            "5 minutes",
+            "15 minutes"
+          ],
+          "default": "5",
+          "description": "Intervalle de synchronisation automatique, en minutes."
+        },
+        "canopeeTickets.theme": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark"
+          ],
+          "default": "light",
+          "description": "Thème de l'interface CONTEOPRO SAV (indépendant du thème VS Code)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.js --production",
+    "watch": "node esbuild.js --watch",
+    "typecheck": "tsc --noEmit -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.21.0",
+    "typescript": "^5.4.0"
+  }
+}

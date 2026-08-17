@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#F5F7F5;-webkit-font-smoothing:antialiased}
+    ::selection{background:#A8D5BA;color:#17211B}
+    input,select,textarea{font-family:inherit}
+    input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #1F513A;outline-offset:1px}
+    ::-webkit-scrollbar{width:8px;height:8px}
+    ::-webkit-scrollbar-thumb{background:#c9d3cc;border-radius:8px}
+    a{color:#1F513A}
+    a:hover{color:#163A2B}
+  </style>
+</helmet>
+
+<div style="display:flex;min-height:100vh;width:100%;background:#F5F7F5;color:#17211B">
+
+  <aside onMouseEnter="{{ onSidebarEnter }}" onMouseLeave="{{ onSidebarLeave }}" style="width:{{ sidebarWidth }};flex:0 0 auto;background:linear-gradient(175deg,#163A2B,#1F513A);border-radius:0 28px 28px 0;box-shadow:0 20px 40px -18px rgba(22,58,43,0.55);display:flex;flex-direction:column;padding:22px 12px;transition:width 0.26s ease-in-out;position:sticky;top:0;height:100vh;z-index:20;overflow:hidden">
+    <div style="display:flex;align-items:center;height:40px;padding:0 10px;margin-bottom:30px;gap:12px">
+      <div style="width:34px;height:34px;flex:none;border-radius:12px;background:#A8D5BA;display:flex;align-items:center;justify-content:center">
+        <i data-lucide="leaf" width="19" height="19" stroke-width="2.5" style="color:#163A2B"></i>
+      </div>
+      <span style="font-size:16px;font-weight:800;color:#fff;letter-spacing:0.2px;white-space:nowrap;opacity:{{ labelOpacity }};transform:{{ labelTransform }};transition:opacity 0.2s ease-in-out 0.05s, transform 0.2s ease-in-out 0.05s">Canopée</span>
+    </div>
+    <nav style="display:flex;flex-direction:column;gap:10px;flex:1">
+      <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="5">
+        <div onClick="{{ item.onClick }}" style="display:flex;align-items:center;gap:14px;height:46px;padding:0 12px;border-radius:16px;cursor:pointer;background:{{ item.bg }};box-shadow:{{ item.shadow }};transition:background 0.2s ease-in-out" style-hover="{{ item.hoverStyle }}">
+          <div style="width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center">
+            <i data-lucide="{{ item.icon }}" width="20" height="20" stroke-width="2.25" style="color:{{ item.iconColor }}"></i>
+          </div>
+          <span style="font-size:14px;font-weight:600;color:{{ item.textColor }};white-space:nowrap;opacity:{{ labelOpacity }};transform:{{ labelTransform }};transition:opacity 0.2s ease-in-out 0.05s, transform 0.2s ease-in-out 0.05s">{{ item.label }}</span>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="display:flex;align-items:center;gap:12px;height:50px;padding:0 12px;border-top:1px solid rgba(255,255,255,0.14);margin-top:8px;padding-top:16px">
+      <div style="width:32px;height:32px;flex:none;border-radius:11px;background:#A8D5BA;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#163A2B">ST</div>
+      <div style="white-space:nowrap;opacity:{{ labelOpacity }};transform:{{ labelTransform }};transition:opacity 0.2s ease-in-out 0.05s, transform 0.2s ease-in-out 0.05s">
+        <div style="font-size:13px;font-weight:700;color:#fff">Sékou Traoré</div>
+        <div style="font-size:11px;color:#A8D5BA">Développeur</div>
+      </div>
+    </div>
+  </aside>
+
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;max-width:100%">
+    <header style="display:flex;align-items:center;justify-content:space-between;padding:26px 40px;border-bottom:1px solid #e5e9e6;background:#fff">
+      <div>
+        <div style="font-size:22px;font-weight:800;color:#17211B">{{ pageTitle }}</div>
+        <div style="font-size:13px;color:#6B756F;margin-top:2px">{{ pageSubtitle }}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:38px;height:38px;border-radius:12px;background:#F5F7F5;display:flex;align-items:center;justify-content:center;cursor:pointer">
+          <i data-lucide="bell" width="18" height="18" stroke-width="2.25" style="color:#1F513A"></i>
+        </div>
+        <div style="width:38px;height:38px;border-radius:12px;background:#163A2B;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff">ST</div>
+      </div>
+    </header>
+
+    <div style="padding:32px 40px 60px;flex:1;overflow:auto">
+
+      <!-- DASHBOARD -->
+      <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:20px">
+          <sc-for list="{{ ticketStatCards }}" as="card" hint-placeholder-count="4">
+            <div style="background:#fff;border-radius:20px;padding:20px 22px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                <div style="font-size:12.5px;font-weight:600;color:#6B756F">{{ card.label }}</div>
+                <div style="width:30px;height:30px;border-radius:10px;background:{{ card.bgSoft }};display:flex;align-items:center;justify-content:center">
+                  <i data-lucide="{{ card.icon }}" width="15" height="15" stroke-width="2.25" style="color:{{ card.color }}"></i>
+                </div>
+              </div>
+              <div style="font-size:28px;font-weight:800;color:#17211B">{{ card.value }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:20px">
+          <div style="background:#fff;border-radius:20px;padding:22px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+            <div style="font-size:12.5px;font-weight:600;color:#6B756F;margin-bottom:10px">Temps de résolution moyen</div>
+            <div style="font-size:26px;font-weight:800;color:#163A2B">{{ avgResolution }}</div>
+          </div>
+          <div style="background:#fff;border-radius:20px;padding:22px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+            <div style="font-size:12.5px;font-weight:600;color:#6B756F;margin-bottom:10px">Taux de résolution</div>
+            <div style="font-size:26px;font-weight:800;color:#163A2B">{{ resolutionRate }}</div>
+          </div>
+          <div style="background:#fff;border-radius:20px;padding:22px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+            <div style="font-size:12.5px;font-weight:600;color:#6B756F;margin-bottom:10px">Résolus ce mois</div>
+            <div style="font-size:26px;font-weight:800;color:#163A2B">{{ resolvedThisMonth }}</div>
+          </div>
+        </div>
+
+        <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+          <div style="font-size:13px;font-weight:700;color:#17211B;margin-bottom:14px">Derniers retours développeurs</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ recentFeedback }}" as="fb" hint-placeholder-count="3">
+              <div style="display:flex;gap:12px;padding:12px 14px;background:#F5F7F5;border-radius:14px">
+                <div style="width:28px;height:28px;border-radius:9px;background:#A8D5BA;color:#163A2B;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{ fb.initials }}</div>
+                <div style="flex:1"><div style="font-size:13px;color:#17211B"><span style="font-weight:700">{{ fb.author }}</span> · <span style="color:#6B756F">{{ fb.date }}</span></div><div style="font-size:13px;color:#3d453f;margin-top:2px">{{ fb.text }}</div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- TICKETS -->
+      <sc-if value="{{ isTickets }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#fff;border-radius:20px;box-shadow:0 1px 3px rgba(23,33,27,0.06);overflow:hidden">
+          <div style="display:grid;grid-template-columns:60px 2fr 1.2fr 1fr 1fr 1fr 44px;gap:12px;padding:14px 22px;border-bottom:1px solid #edf1ee;font-size:11.5px;font-weight:700;color:#6B756F;text-transform:uppercase;letter-spacing:0.03em">
+            <div>ID</div><div>Ticket</div><div>Signalé par</div><div>Statut</div><div>Priorité</div><div>Date</div><div></div>
+          </div>
+          <sc-for list="{{ myTickets }}" as="t" hint-placeholder-count="6">
+            <div style="display:grid;grid-template-columns:60px 2fr 1.2fr 1fr 1fr 1fr 44px;gap:12px;padding:15px 22px;border-bottom:1px solid #f3f5f3;align-items:center;font-size:13px" style-hover="background:#FAFBFA">
+              <div style="color:#6B756F;font-weight:600">{{ t.idLabel }}</div>
+              <div style="font-weight:600;color:#17211B">{{ t.titre }}</div>
+              <div style="color:#6B756F">{{ t.signalePar }}</div>
+              <div><span style="font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px;background:{{ t.statusBg }};color:{{ t.statusColor }}">{{ t.statut }}</span></div>
+              <div><span style="font-size:11.5px;font-weight:700;color:{{ t.prioColor }}">{{ t.priorite }}</span></div>
+              <div style="color:#6B756F">{{ t.date }}</div>
+              <div><button onClick="{{ t.onOpen }}" style="width:32px;height:32px;border-radius:9px;border:none;background:#F0F3F0;cursor:pointer;display:flex;align-items:center;justify-content:center"><i data-lucide="eye" width="15" height="15" stroke-width="2.25" style="color:#1F513A"></i></button></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- INDICATEURS -->
+      <sc-if value="{{ isIndicateurs }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:20px">
+          <div style="background:#fff;border-radius:20px;padding:22px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+            <div style="font-size:12.5px;font-weight:600;color:#6B756F;margin-bottom:10px">Temps de résolution moyen</div>
+            <div style="font-size:30px;font-weight:800;color:#163A2B">{{ avgResolution }}</div>
+          </div>
+          <div style="background:#fff;border-radius:20px;padding:22px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+            <div style="font-size:12.5px;font-weight:600;color:#6B756F;margin-bottom:10px">Taux de résolution</div>
+            <div style="font-size:30px;font-weight:800;color:#163A2B">{{ resolutionRate }}</div>
+          </div>
+          <div style="background:#fff;border-radius:20px;padding:22px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+            <div style="font-size:12.5px;font-weight:600;color:#6B756F;margin-bottom:10px">Tickets traités (total)</div>
+            <div style="font-size:30px;font-weight:800;color:#163A2B">{{ ticketsHandled }}</div>
+          </div>
+        </div>
+        <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+          <div style="font-size:13px;font-weight:700;color:#17211B;margin-bottom:4px">Tickets résolus par mois</div>
+          <div style="font-size:12px;color:#6B756F;margin-bottom:18px">Six derniers mois</div>
+          <div style="display:flex;align-items:flex-end;gap:18px;height:160px">
+            <sc-for list="{{ monthlyBars }}" as="b" hint-placeholder-count="6">
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end">
+                <div style="font-size:11.5px;font-weight:700;color:#17211B">{{ b.count }}</div>
+                <div style="width:100%;max-width:36px;border-radius:8px 8px 0 0;background:#1F513A;height:{{ b.height }}"></div>
+                <div style="font-size:11px;color:#6B756F">{{ b.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- RETOURS DEV -->
+      <sc-if value="{{ isRetours }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#fff;border-radius:20px;padding:20px 22px;box-shadow:0 1px 3px rgba(23,33,27,0.06);margin-bottom:18px;display:flex;gap:12px;align-items:flex-end">
+          <textarea value="{{ feedbackDraft }}" onChange="{{ onFeedbackDraft }}" placeholder="Partager un retour avec l'équipe (pattern récurrent, blocage technique...)" rows="2" style="flex:1;border-radius:12px;border:1px solid #d9e0da;padding:10px 14px;font-size:13px;resize:none"></textarea>
+          <button onClick="{{ submitFeedback }}" style="height:42px;padding:0 18px;border-radius:12px;border:none;background:#163A2B;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Publier</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <sc-for list="{{ feedbackList }}" as="fb" hint-placeholder-count="4">
+            <div style="background:#fff;border-radius:18px;box-shadow:0 1px 3px rgba(23,33,27,0.06);padding:16px 20px;display:flex;gap:14px">
+              <div style="width:32px;height:32px;border-radius:10px;background:#A8D5BA;color:#163A2B;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{ fb.initials }}</div>
+              <div style="flex:1">
+                <div style="font-size:13px;color:#17211B"><span style="font-weight:700">{{ fb.author }}</span><span style="color:#6B756F"> · {{ fb.date }}</span></div>
+                <div style="font-size:13px;color:#3d453f;margin-top:4px;line-height:1.5">{{ fb.text }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- PARAMETRES -->
+      <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#fff;border-radius:20px;box-shadow:0 1px 3px rgba(23,33,27,0.06);padding:28px;max-width:520px;display:flex;flex-direction:column;gap:20px">
+          <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:8px">Nom complet</label><input value="Sékou Traoré" readOnly="{{ true }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px;color:#17211B;background:#F5F7F5"></div>
+          <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:8px">Email</label><input value="sekou.traore@canopee.sn" readOnly="{{ true }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px;color:#17211B;background:#F5F7F5"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid #f0f3f0">
+            <div><div style="font-size:13px;font-weight:600;color:#17211B">Notifications tickets</div><div style="font-size:12px;color:#6B756F">Nouveau ticket qui m'est assigné</div></div>
+            <input type="checkbox" checked="{{ notifTickets }}" onChange="{{ onNotifTickets }}">
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </main>
+
+  <!-- TICKET DETAIL (avec actions) -->
+  <sc-if value="{{ showTicketDetail }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(22,33,27,0.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px">
+      <div onClick="{{ stopClick }}" style="background:#fff;border-radius:22px;width:100%;max-width:600px;max-height:88vh;overflow:auto;padding:28px 30px;box-shadow:0 30px 60px -20px rgba(0,0,0,0.35)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+          <div>
+            <div style="font-size:11.5px;font-weight:700;color:#6B756F;margin-bottom:4px">{{ activeTicket.idLabel }}</div>
+            <div style="font-size:17px;font-weight:800;color:#17211B">{{ activeTicket.titre }}</div>
+          </div>
+          <button onClick="{{ closeModal }}" style="border:none;background:#F0F3F0;width:32px;height:32px;border-radius:9px;cursor:pointer;flex:none"><i data-lucide="x" width="15" height="15"></i></button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
+          <span style="font-size:11.5px;color:#6B756F">Signalé par {{ activeTicket.signalePar }}</span>
+          <select value="{{ activeTicket.statut }}" onChange="{{ onChangeTicketStatus }}" style="height:34px;border-radius:9px;border:1px solid #d9e0da;padding:0 10px;font-size:12.5px;font-weight:700;color:#17211B">
+            <option>Ouvert</option><option>En cours</option><option>Résolu</option><option>Fermé</option>
+          </select>
+        </div>
+        <div style="font-size:13px;color:#3d453f;line-height:1.6;background:#F5F7F5;border-radius:14px;padding:14px 16px;margin-bottom:22px">{{ activeTicket.description }}</div>
+        <div style="font-size:13px;font-weight:700;color:#17211B;margin-bottom:12px">Historique</div>
+        <div style="display:flex;flex-direction:column;gap:0;margin-bottom:24px">
+          <sc-for list="{{ activeTicket.history }}" as="h" hint-placeholder-count="3">
+            <div style="display:flex;gap:12px">
+              <div style="display:flex;flex-direction:column;align-items:center">
+                <div style="width:8px;height:8px;border-radius:50%;background:#1F513A;margin-top:5px"></div>
+                <div style="width:1.5px;flex:1;background:#e5e9e6"></div>
+              </div>
+              <div style="padding-bottom:16px"><div style="font-size:12.5px;color:#17211B"><span style="font-weight:700">{{ h.user }}</span> {{ h.action }}</div><div style="font-size:11.5px;color:#6B756F;margin-top:2px">{{ h.date }}</div></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:#17211B;margin-bottom:12px">Commentaires</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
+          <sc-for list="{{ activeTicket.comments }}" as="cm" hint-placeholder-count="2">
+            <div style="display:flex;gap:10px">
+              <div style="width:28px;height:28px;border-radius:9px;background:#A8D5BA;color:#163A2B;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{ cm.initials }}</div>
+              <div style="background:#F5F7F5;border-radius:12px;padding:9px 13px;flex:1">
+                <div style="display:flex;justify-content:space-between;font-size:11.5px"><span style="font-weight:700;color:#17211B">{{ cm.author }}</span><span style="color:#6B756F">{{ cm.date }}</span></div>
+                <div style="font-size:13px;color:#3d453f;margin-top:3px">{{ cm.text }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-end">
+          <textarea value="{{ commentDraft }}" onChange="{{ onCommentDraft }}" placeholder="Ajouter un commentaire..." rows="2" style="flex:1;border-radius:12px;border:1px solid #d9e0da;padding:10px 14px;font-size:13px;resize:none"></textarea>
+          <button onClick="{{ submitComment }}" style="height:42px;width:42px;border-radius:12px;border:none;background:#163A2B;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none"><i data-lucide="send" width="16" height="16"></i></button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;bottom:26px;right:26px;background:#163A2B;color:#fff;padding:14px 20px;border-radius:14px;font-size:13px;font-weight:600;box-shadow:0 12px 30px -10px rgba(0,0,0,0.4);display:flex;align-items:center;gap:10px;z-index:200">
+      <i data-lucide="check-circle-2" width="17" height="17" style="color:#A8D5BA"></i>{{ toastMessage }}
+    </div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const ME = {id:'d1', name:'Sékou Traoré', initials:'ST'};
+const TECHS = ['Amadou Diallo','Fatou Ndiaye','Ibrahima Sarr','Awa Ba','Moussa Cissé','Khady Fall'];
+const STATUS_COLORS = {
+  'Ouvert':{bg:'#FBF3DE',color:'#9C7A16'}, 'En cours':{bg:'#EAF3EC',color:'#3E8E63'},
+  'Résolu':{bg:'#E4EEE8',color:'#1F513A'}, 'Fermé':{bg:'#EEF0EE',color:'#6B756F'}
+};
+const PRIO_COLORS = {'Haute':'#B2543D','Moyenne':'#9C7A16','Basse':'#3E8E63'};
+
+function initials(name){ return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+
+function buildTickets(){
+  const titles = ["Erreur d'affichage tableau de bord","Timeout API missions","Bug export PDF","Crash application mobile",
+    "Notifications non reçues","Lenteur chargement planning","Erreur calcul satisfaction","Bug filtre missions"];
+  const statuses = ['Ouvert','Ouvert','En cours','En cours','En cours','Résolu','Résolu','Fermé'];
+  return titles.map((titre,i)=>{
+    const tech = TECHS[i % TECHS.length];
+    const day = 3+i*2;
+    return {
+      id:'tk'+i, idLabel:'#'+(1200+i), titre, signalePar:tech, statut:statuses[i], priorite:['Haute','Moyenne','Basse'][i%3],
+      date:'2026-0'+(1+(i%6))+'-'+String(day).padStart(2,'0'),
+      description:"Signalé pendant une intervention terrain. À investiguer et corriger dans le module concerné.",
+      history:[{user:tech,action:'a créé le ticket',date:'2026-0'+(1+(i%6))+'-'+String(day).padStart(2,'0')},
+        {user:ME.name,action:'a pris en charge le ticket',date:'2026-0'+(1+(i%6))+'-'+String(day+1).padStart(2,'0')}]
+    };
+  });
+}
+function buildFeedback(){
+  return [
+    {author:'Bineta Sow', initials:'BS', date:'2026-06-10', text:"Plusieurs tickets liés au même bug de synchronisation planning — proposition de créer un correctif commun."},
+    {author:'Omar Ndoye', initials:'ON', date:'2026-06-05', text:"Le module d'export PDF a besoin d'une refonte, plusieurs signalements similaires ce mois-ci."},
+    {author:ME.name, initials:ME.initials, date:'2026-05-28', text:"Ajout de logs supplémentaires côté API missions pour diagnostiquer les timeouts."}
+  ];
+}
+
+class Component extends DCLogic {
+  state = {
+    page:'dashboard', expanded:false, modal:null, tickets:buildTickets(),
+    feedbackList:buildFeedback(), feedbackDraft:'', activeTicketId:null, commentsByTicket:{}, commentDraft:'',
+    notifTickets:true, toast:null
+  };
+  componentDidMount(){ this.renderIcons(); }
+  componentDidUpdate(){ this.renderIcons(); }
+  renderIcons(){ if(window.lucide && window.lucide.createIcons) window.lucide.createIcons(); }
+  setPage(page){ this.setState({page}); }
+  showToast(msg){ this.setState({toast:msg}); clearTimeout(this._t); this._t=setTimeout(()=>this.setState({toast:null}),3200); }
+
+  renderVals(){
+    const s = this.state;
+    const navDefs = [
+      {key:'dashboard',icon:'layout-dashboard',label:'Tableau de bord'},
+      {key:'tickets',icon:'life-buoy',label:"Tickets d'assistance"},
+      {key:'indicateurs',icon:'bar-chart-3',label:'Indicateurs de performance'},
+      {key:'retours',icon:'message-square',label:'Retours développeurs'},
+      {key:'settings',icon:'settings',label:'Paramètres'}
+    ];
+    const navItems = navDefs.map(n=>{
+      const active = s.page===n.key;
+      return {...n, onClick:()=>this.setPage(n.key), bg: active?'#ffffff':'transparent',
+        shadow: active?'0 6px 14px -6px rgba(0,0,0,0.25)':'none', hoverStyle: active?'':'background:rgba(255,255,255,0.12)',
+        iconColor: active?'#163A2B':'#EAF3EC', textColor: active?'#163A2B':'#ffffff'};
+    });
+    const titles = {dashboard:['Tableau de bord',"Vue d'ensemble de mon activité"],tickets:["Tickets d'assistance","Tickets qui me sont assignés"],
+      indicateurs:['Indicateurs de performance','Mes statistiques de résolution'],retours:['Retours développeurs',"Notes partagées avec l'équipe"],
+      settings:['Paramètres','Mes préférences']};
+
+    const counts = {'Ouvert':0,'En cours':0,'Résolu':0,'Fermé':0};
+    s.tickets.forEach(t=>counts[t.statut]++);
+    const ticketStatCards = [
+      {label:'Ouverts', value:counts['Ouvert'], icon:'circle-alert', color:'#9C7A16', bgSoft:'#FBF3DE'},
+      {label:'En cours', value:counts['En cours'], icon:'loader', color:'#3E8E63', bgSoft:'#EAF3EC'},
+      {label:'Résolus', value:counts['Résolu'], icon:'check-circle-2', color:'#1F513A', bgSoft:'#E4EEE8'},
+      {label:'Fermés', value:counts['Fermé'], icon:'x-circle', color:'#6B756F', bgSoft:'#EEF0EE'}
+    ];
+
+    const resolved = counts['Résolu']+counts['Fermé'];
+    const resolutionRate = Math.round(resolved/s.tickets.length*100)+'%';
+    const avgResolution = '1,8 jour';
+    const resolvedThisMonth = 5;
+    const ticketsHandled = s.tickets.length + 12;
+    const monthlyCounts = [3,5,4,6,5,7];
+    const maxM = Math.max(...monthlyCounts);
+    const monthlyBars = ['Jan','Fév','Mar','Avr','Mai','Juin'].map((label,i)=>({label,count:monthlyCounts[i],height:Math.round(monthlyCounts[i]/maxM*130)+'px'}));
+
+    const myTickets = s.tickets.map(t=>{
+      const sc = STATUS_COLORS[t.statut];
+      return {...t, statusBg:sc.bg, statusColor:sc.color, prioColor:PRIO_COLORS[t.priorite], onOpen: ()=>this.setState({modal:'ticketDetail', activeTicketId:t.id})};
+    });
+
+    let activeTicket = null;
+    if(s.activeTicketId){
+      const t = s.tickets.find(x=>x.id===s.activeTicketId);
+      const sc = STATUS_COLORS[t.statut];
+      const seed = s.commentsByTicket[t.id] || [{author:t.signalePar, initials:initials(t.signalePar), date:t.date, text:'Merci de me tenir informé de l\u2019avancement.'}];
+      activeTicket = {...t, statusBg:sc.bg, statusColor:sc.color, prioColor:PRIO_COLORS[t.priorite], comments:seed};
+    }
+
+    return {
+      sidebarWidth: s.expanded?'236px':'68px', labelOpacity: s.expanded?1:0, labelTransform: s.expanded?'translateX(0)':'translateX(-6px)',
+      onSidebarEnter: ()=>this.setState({expanded:true}), onSidebarLeave: ()=>this.setState({expanded:false}),
+      navItems, pageTitle: titles[s.page][0], pageSubtitle: titles[s.page][1],
+      isDashboard: s.page==='dashboard', isTickets: s.page==='tickets', isIndicateurs: s.page==='indicateurs',
+      isRetours: s.page==='retours', isSettings: s.page==='settings',
+      ticketStatCards, avgResolution, resolutionRate, resolvedThisMonth, ticketsHandled, monthlyBars,
+      recentFeedback: s.feedbackList.slice(0,3), feedbackList: s.feedbackList, feedbackDraft: s.feedbackDraft,
+      onFeedbackDraft: e=>this.setState({feedbackDraft:e.target.value}),
+      submitFeedback: ()=>{
+        if(!s.feedbackDraft.trim()) return;
+        this.setState({feedbackList:[{author:ME.name, initials:ME.initials, date:new Date().toISOString().slice(0,10), text:s.feedbackDraft}, ...s.feedbackList], feedbackDraft:''});
+        this.showToast('Retour publié');
+      },
+      myTickets,
+      closeModal: ()=>this.setState({modal:null, activeTicketId:null}), stopClick: e=>e.stopPropagation(),
+      showTicketDetail: s.modal==='ticketDetail', activeTicket,
+      onChangeTicketStatus: e=>{
+        const val = e.target.value; const tId = s.activeTicketId;
+        const tickets = s.tickets.map(t=>t.id===tId ? {...t, statut:val, history:[...t.history, {user:ME.name, action:'a changé le statut en « '+val+' »', date:new Date().toISOString().slice(0,10)}]} : t);
+        this.setState({tickets});
+        this.showToast('Statut du ticket mis à jour');
+      },
+      commentDraft: s.commentDraft, onCommentDraft: e=>this.setState({commentDraft:e.target.value}),
+      submitComment: ()=>{
+        if(!s.commentDraft.trim() || !s.activeTicketId) return;
+        const tId = s.activeTicketId;
+        const t = s.tickets.find(x=>x.id===tId);
+        const existing = s.commentsByTicket[tId] || [{author:t.signalePar, initials:initials(t.signalePar), date:t.date, text:'Merci de me tenir informé de l\u2019avancement.'}];
+        const newComment = {author:ME.name, initials:ME.initials, date:new Date().toISOString().slice(0,10), text:s.commentDraft};
+        this.setState({commentsByTicket:{...s.commentsByTicket,[tId]:[...existing,newComment]}, commentDraft:''});
+      },
+      notifTickets: s.notifTickets, onNotifTickets: ()=>this.setState({notifTickets:!s.notifTickets}),
+      hasToast: !!s.toast, toastMessage: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

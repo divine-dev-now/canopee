@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+    background-color: #ffffff;
+    color: #12211a;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: #a8d5ba;
+    color: #051d15;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus,
+  button:focus-visible {
+    outline: 2px solid #0f4030;
+    outline-offset: 1px;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #c9d3cc;
+    border-radius: 8px;
+  }
+  a {
+    color: #0f4030;
+  }
+  a:hover {
+    color: #0a2e22;
+  }
+}
+
+/* Popup d'impression du rapport (voir components/RapportPrintModal.tsx) : à
+   l'impression, seule la zone ".print-area" doit apparaître sur la page. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+}
+
+@layer components {
+  .skeleton {
+    background-color: #eef1ee;
+    background-image: linear-gradient(90deg, #eef1ee 0px, #f7f9f7 40px, #eef1ee 80px);
+    background-size: 600px 100%;
+    @apply animate-shimmer rounded-md;
+  }
+
+  .input-premium {
+    @apply h-[52px] w-full rounded-[16px] border border-border bg-[#FAFBFA] px-4 text-[15px] font-medium text-ink outline-none transition-all focus:border-brand-mid focus:bg-white focus:ring-4 focus:ring-brand-sage/20;
+  }
+  
+  .select-premium {
+    @apply h-[52px] w-full appearance-none rounded-[16px] border border-border bg-[#FAFBFA] px-4 pr-10 text-[15px] font-medium text-ink outline-none transition-all focus:border-brand-mid focus:bg-white focus:ring-4 focus:ring-brand-sage/20;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23697570' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-repeat: no-repeat;
+    background-size: 1.2em 1.2em;
+  }
+
+  .textarea-premium {
+    @apply w-full rounded-[16px] border border-border bg-[#FAFBFA] p-4 text-[15px] font-medium text-ink outline-none transition-all focus:border-brand-mid focus:bg-white focus:ring-4 focus:ring-brand-sage/20 resize-y min-h-[100px];
+  }
+
+  .btn-premium {
+    @apply flex h-[52px] items-center justify-center gap-2 rounded-[16px] text-[15px] font-bold text-white transition-all duration-200 hover:brightness-110 disabled:opacity-60;
+    background: linear-gradient(135deg, #051D15 0%, #114232 100%);
+  }
+  
+  .btn-premium-danger {
+    @apply flex h-[52px] items-center justify-center gap-2 rounded-[16px] text-[15px] font-bold text-white transition-all duration-200 hover:brightness-110 disabled:opacity-60;
+    background: linear-gradient(135deg, #B2543D 0%, #8A3E2B 100%);
+  }
+  
+  .btn-secondary {
+    @apply flex h-[52px] items-center justify-center gap-2 rounded-[16px] border border-border-input bg-white text-[15px] font-bold text-ink transition-colors duration-150 hover:bg-[#FAFBFA] disabled:opacity-60;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

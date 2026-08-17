@@ -1,0 +1,164 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Canopée - Modèle de données" id="canopee-erd">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="2200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ================= people ================= -->
+        <mxCell id="people" value="people" style="swimlane;fontStyle=1;align=center;fillColor=#F7E4EA;strokeColor=#4A0E1F;" vertex="1" parent="1">
+          <mxGeometry x="80" y="60" width="220" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="people_id" value="id (uuid, PK) -&gt; auth.users" style="text;align=left;spacingLeft=6;" vertex="1" parent="people"><mxGeometry y="30" width="220" height="24" as="geometry" /></mxCell>
+        <mxCell id="people_nom" value="nom" style="text;align=left;spacingLeft=6;" vertex="1" parent="people"><mxGeometry y="54" width="220" height="24" as="geometry" /></mxCell>
+        <mxCell id="people_email" value="email (unique)" style="text;align=left;spacingLeft=6;" vertex="1" parent="people"><mxGeometry y="78" width="220" height="24" as="geometry" /></mxCell>
+        <mxCell id="people_initials" value="initials" style="text;align=left;spacingLeft=6;" vertex="1" parent="people"><mxGeometry y="102" width="220" height="24" as="geometry" /></mxCell>
+        <mxCell id="people_statut" value="statut (Actif/Inactif)" style="text;align=left;spacingLeft=6;" vertex="1" parent="people"><mxGeometry y="126" width="220" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= person_roles ================= -->
+        <mxCell id="proles" value="person_roles" style="swimlane;fontStyle=1;align=center;fillColor=#F7E4EA;strokeColor=#4A0E1F;" vertex="1" parent="1">
+          <mxGeometry x="380" y="60" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="proles_pid" value="person_id (PK, FK -&gt; people)" style="text;align=left;spacingLeft=6;" vertex="1" parent="proles"><mxGeometry y="30" width="220" height="24" as="geometry" /></mxCell>
+        <mxCell id="proles_role" value="role (PK) : manager|technicien|developpeur" style="text;align=left;spacingLeft=6;" vertex="1" parent="proles"><mxGeometry y="54" width="220" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= clients ================= -->
+        <mxCell id="clients" value="clients" style="swimlane;fontStyle=1;align=center;fillColor=#F0DCE1;strokeColor=#4A0E1F;" vertex="1" parent="1">
+          <mxGeometry x="80" y="280" width="220" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="clients_id" value="id (uuid, PK)" style="text;align=left;spacingLeft=6;" vertex="1" parent="clients"><mxGeometry y="30" width="220" height="24" as="geometry" /></mxCell>
+        <mxCell id="clients_nom" value="nom" style="text;align=left;spacingLeft=6;" vertex="1" parent="clients"><mxGeometry y="54" width="220" height="24" as="geometry" /></mxCell>
+        <mxCell id="clients_contact" value="contact, email, tel" style="text;align=left;spacingLeft=6;" vertex="1" parent="clients"><mxGeometry y="78" width="220" height="24" as="geometry" /></mxCell>
+        <mxCell id="clients_statut" value="statut (Actif/Inactif)" style="text;align=left;spacingLeft=6;" vertex="1" parent="clients"><mxGeometry y="102" width="220" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= missions ================= -->
+        <mxCell id="missions" value="missions" style="swimlane;fontStyle=1;align=center;fillColor=#F0DCE1;strokeColor=#4A0E1F;" vertex="1" parent="1">
+          <mxGeometry x="420" y="260" width="240" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="missions_id" value="id (uuid, PK)" style="text;align=left;spacingLeft=6;" vertex="1" parent="missions"><mxGeometry y="30" width="240" height="24" as="geometry" /></mxCell>
+        <mxCell id="missions_ordre" value="ordre, titre, type (RG7)" style="text;align=left;spacingLeft=6;" vertex="1" parent="missions"><mxGeometry y="54" width="240" height="24" as="geometry" /></mxCell>
+        <mxCell id="missions_client" value="client_id (FK -&gt; clients)" style="text;align=left;spacingLeft=6;" vertex="1" parent="missions"><mxGeometry y="78" width="240" height="24" as="geometry" /></mxCell>
+        <mxCell id="missions_statut" value="statut (RG8), priorite" style="text;align=left;spacingLeft=6;" vertex="1" parent="missions"><mxGeometry y="102" width="240" height="24" as="geometry" /></mxCell>
+        <mxCell id="missions_dates" value="date_debut, date_fin" style="text;align=left;spacingLeft=6;" vertex="1" parent="missions"><mxGeometry y="126" width="240" height="24" as="geometry" /></mxCell>
+        <mxCell id="missions_token" value="evaluation_token (unique, RG13)" style="text;align=left;spacingLeft=6;" vertex="1" parent="missions"><mxGeometry y="150" width="240" height="24" as="geometry" /></mxCell>
+        <mxCell id="missions_created" value="created_at" style="text;align=left;spacingLeft=6;" vertex="1" parent="missions"><mxGeometry y="174" width="240" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= mission_technicians ================= -->
+        <mxCell id="mtech" value="mission_technicians" style="swimlane;fontStyle=1;align=center;fillColor=#F0DCE1;strokeColor=#4A0E1F;" vertex="1" parent="1">
+          <mxGeometry x="750" y="300" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="mtech_mid" value="mission_id (PK, FK -&gt; missions)" style="text;align=left;spacingLeft=6;" vertex="1" parent="mtech"><mxGeometry y="30" width="220" height="24" as="geometry" /></mxCell>
+        <mxCell id="mtech_pid" value="person_id (PK, FK -&gt; people)" style="text;align=left;spacingLeft=6;" vertex="1" parent="mtech"><mxGeometry y="54" width="220" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= evaluations ================= -->
+        <mxCell id="evals" value="evaluations" style="swimlane;fontStyle=1;align=center;fillColor=#F0DCE1;strokeColor=#4A0E1F;" vertex="1" parent="1">
+          <mxGeometry x="420" y="540" width="240" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="evals_id" value="id (uuid, PK)" style="text;align=left;spacingLeft=6;" vertex="1" parent="evals"><mxGeometry y="30" width="240" height="24" as="geometry" /></mxCell>
+        <mxCell id="evals_mid" value="mission_id (unique, FK -&gt; missions)" style="text;align=left;spacingLeft=6;" vertex="1" parent="evals"><mxGeometry y="54" width="240" height="24" as="geometry" /></mxCell>
+        <mxCell id="evals_note" value="note (1-5), commentaire" style="text;align=left;spacingLeft=6;" vertex="1" parent="evals"><mxGeometry y="78" width="240" height="24" as="geometry" /></mxCell>
+        <mxCell id="evals_sub" value="submitted_at" style="text;align=left;spacingLeft=6;" vertex="1" parent="evals"><mxGeometry y="102" width="240" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= rapports ================= -->
+        <mxCell id="rapports" value="rapports" style="swimlane;fontStyle=1;align=center;fillColor=#F0DCE1;strokeColor=#4A0E1F;" vertex="1" parent="1">
+          <mxGeometry x="80" y="540" width="260" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="rap_id" value="id (uuid, PK)" style="text;align=left;spacingLeft=6;" vertex="1" parent="rapports"><mxGeometry y="30" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="rap_tech" value="technicien_id (FK -&gt; people)" style="text;align=left;spacingLeft=6;" vertex="1" parent="rapports"><mxGeometry y="54" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="rap_mission" value="mission_id (FK -&gt; missions)" style="text;align=left;spacingLeft=6;" vertex="1" parent="rapports"><mxGeometry y="78" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="rap_date" value="date_intervention, duree_effective" style="text;align=left;spacingLeft=6;" vertex="1" parent="rapports"><mxGeometry y="102" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="rap_desc" value="description, conclusion" style="text;align=left;spacingLeft=6;" vertex="1" parent="rapports"><mxGeometry y="126" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="rap_val" value="statut_validation (RG12bis)" style="text;align=left;spacingLeft=6;" vertex="1" parent="rapports"><mxGeometry y="150" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="rap_piece" value="piece_jointe_nom, piece_jointe_url" style="text;align=left;spacingLeft=6;" vertex="1" parent="rapports"><mxGeometry y="174" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="rap_created" value="validated_at, created_at" style="text;align=left;spacingLeft=6;" vertex="1" parent="rapports"><mxGeometry y="198" width="260" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= assistance_tickets ================= -->
+        <mxCell id="assist" value="assistance_tickets" style="swimlane;fontStyle=1;align=center;fillColor=#FBF3DE;strokeColor=#9C7A16;" vertex="1" parent="1">
+          <mxGeometry x="750" y="60" width="260" height="230" as="geometry" />
+        </mxCell>
+        <mxCell id="assist_id" value="id (uuid, PK)" style="text;align=left;spacingLeft=6;" vertex="1" parent="assist"><mxGeometry y="30" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="assist_date" value="date_creation" style="text;align=left;spacingLeft=6;" vertex="1" parent="assist"><mxGeometry y="54" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="assist_etab" value="etablissement, demandeur_*" style="text;align=left;spacingLeft=6;" vertex="1" parent="assist"><mxGeometry y="78" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="assist_desc" value="description" style="text;align=left;spacingLeft=6;" vertex="1" parent="assist"><mxGeometry y="102" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="assist_statut" value="statut, priorite" style="text;align=left;spacingLeft=6;" vertex="1" parent="assist"><mxGeometry y="126" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="assist_assigne" value="assigne_a_id (FK -&gt; people, verrouillage)" style="text;align=left;spacingLeft=6;" vertex="1" parent="assist"><mxGeometry y="150" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="assist_source" value="source (lien_direct/api_integree)" style="text;align=left;spacingLeft=6;" vertex="1" parent="assist"><mxGeometry y="174" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="assist_dates" value="date_attribution, date_resolution" style="text;align=left;spacingLeft=6;" vertex="1" parent="assist"><mxGeometry y="198" width="260" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= dev_tickets ================= -->
+        <mxCell id="devtk" value="dev_tickets (RG16-21, fusionné)" style="swimlane;fontStyle=1;align=center;fillColor=#F1ECF8;strokeColor=#7A4FA6;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="60" width="280" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="devtk_id" value="id (uuid, PK)" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtk"><mxGeometry y="30" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtk_code" value="code (unique, ex. &quot;DEV-042&quot;)" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtk"><mxGeometry y="54" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtk_titre" value="titre, priorite, statut (RG17)" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtk"><mxGeometry y="78" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtk_projet" value="projet, branche, environnement" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtk"><mxGeometry y="102" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtk_signale" value="signale_par_id (FK -&gt; people, technicien)" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtk"><mxGeometry y="126" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtk_assigne" value="assigne_a_id (FK -&gt; people, développeur)" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtk"><mxGeometry y="150" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtk_desc" value="description, resultat_attendu/obtenu" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtk"><mxGeometry y="174" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtk_etapes" value="etapes_reproduction (text[])" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtk"><mxGeometry y="198" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtk_assist" value="assistance_ticket_id (FK, RG21, optionnel)" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtk"><mxGeometry y="222" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtk_created" value="date_creation, created_at" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtk"><mxGeometry y="246" width="280" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= dev_ticket_attachments ================= -->
+        <mxCell id="devtka" value="dev_ticket_attachments" style="swimlane;fontStyle=1;align=center;fillColor=#F1ECF8;strokeColor=#7A4FA6;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="360" width="280" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="devtka_id" value="id (uuid, PK)" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtka"><mxGeometry y="30" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtka_tid" value="dev_ticket_id (FK -&gt; dev_tickets)" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtka"><mxGeometry y="54" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtka_nom" value="nom, url" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtka"><mxGeometry y="78" width="280" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= dev_ticket_history ================= -->
+        <mxCell id="devtkh" value="dev_ticket_history" style="swimlane;fontStyle=1;align=center;fillColor=#F1ECF8;strokeColor=#7A4FA6;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="500" width="280" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="devtkh_id" value="id (uuid, PK)" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtkh"><mxGeometry y="30" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtkh_tid" value="dev_ticket_id (FK -&gt; dev_tickets)" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtkh"><mxGeometry y="54" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtkh_user" value="utilisateur_id (FK -&gt; people), utilisateur" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtkh"><mxGeometry y="78" width="280" height="24" as="geometry" /></mxCell>
+        <mxCell id="devtkh_action" value="action, created_at" style="text;align=left;spacingLeft=6;" vertex="1" parent="devtkh"><mxGeometry y="102" width="280" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= ai_interactions ================= -->
+        <mxCell id="aii" value="ai_interactions (RG27)" style="swimlane;fontStyle=1;align=center;fillColor=#F1ECF8;strokeColor=#7A4FA6;" vertex="1" parent="1">
+          <mxGeometry x="750" y="660" width="260" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="aii_id" value="id (uuid, PK)" style="text;align=left;spacingLeft=6;" vertex="1" parent="aii"><mxGeometry y="30" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="aii_tid" value="dev_ticket_id (FK -&gt; dev_tickets)" style="text;align=left;spacingLeft=6;" vertex="1" parent="aii"><mxGeometry y="54" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="aii_dev" value="developpeur_id (FK -&gt; people)" style="text;align=left;spacingLeft=6;" vertex="1" parent="aii"><mxGeometry y="78" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="aii_msg" value="query_type, message, created_at" style="text;align=left;spacingLeft=6;" vertex="1" parent="aii"><mxGeometry y="102" width="260" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= dev_feedback ================= -->
+        <mxCell id="fb" value="dev_feedback" style="swimlane;fontStyle=1;align=center;fillColor=#F1ECF8;strokeColor=#7A4FA6;" vertex="1" parent="1">
+          <mxGeometry x="80" y="820" width="240" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="fb_id" value="id (uuid, PK)" style="text;align=left;spacingLeft=6;" vertex="1" parent="fb"><mxGeometry y="30" width="240" height="24" as="geometry" /></mxCell>
+        <mxCell id="fb_author" value="author_id (FK -&gt; people)" style="text;align=left;spacingLeft=6;" vertex="1" parent="fb"><mxGeometry y="54" width="240" height="24" as="geometry" /></mxCell>
+        <mxCell id="fb_text" value="text, created_at" style="text;align=left;spacingLeft=6;" vertex="1" parent="fb"><mxGeometry y="78" width="240" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= organization_settings ================= -->
+        <mxCell id="org" value="organization_settings (1 ligne)" style="swimlane;fontStyle=1;align=center;fillColor=#EEF0EE;strokeColor=#6B756F;" vertex="1" parent="1">
+          <mxGeometry x="420" y="820" width="260" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="org_name" value="org_name, timezone" style="text;align=left;spacingLeft=6;" vertex="1" parent="org"><mxGeometry y="30" width="260" height="24" as="geometry" /></mxCell>
+        <mxCell id="org_notif" value="notif_email, notif_tickets" style="text;align=left;spacingLeft=6;" vertex="1" parent="org"><mxGeometry y="54" width="260" height="24" as="geometry" /></mxCell>
+
+        <!-- ================= relations ================= -->
+        <mxCell id="e1" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="proles" target="people"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="missions" target="clients"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="mtech" target="missions"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="mtech" target="people"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="evals" target="missions"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="rapports" target="missions"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="rapports" target="people"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="assist" target="people"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="devtk" target="people"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="devtk" target="assist"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="devtka" target="devtk"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="devtkh" target="devtk"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="devtkh" target="people"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e14" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="aii" target="devtk"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e15" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="aii" target="people"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e16" style="edgeStyle=entityRelationEdgeStyle;" edge="1" parent="1" source="fb" target="people"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

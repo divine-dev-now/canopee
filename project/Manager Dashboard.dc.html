@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#F5F7F5;-webkit-font-smoothing:antialiased}
+    ::selection{background:#A8D5BA;color:#17211B}
+    input,select,textarea{font-family:inherit}
+    input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid #1F513A;outline-offset:1px}
+    ::-webkit-scrollbar{width:8px;height:8px}
+    ::-webkit-scrollbar-thumb{background:#c9d3cc;border-radius:8px}
+    a{color:#1F513A}
+    a:hover{color:#163A2B}
+  </style>
+</helmet>
+
+<div style="display:flex;min-height:100vh;width:100%;background:#F5F7F5;color:#17211B">
+
+  <!-- SIDEBAR -->
+  <aside onMouseEnter="{{ onSidebarEnter }}" onMouseLeave="{{ onSidebarLeave }}" style="width:{{ sidebarWidth }};flex:0 0 auto;background:linear-gradient(175deg,#163A2B,#1F513A);border-radius:0 28px 28px 0;box-shadow:0 20px 40px -18px rgba(22,58,43,0.55);display:flex;flex-direction:column;padding:22px 12px;transition:width 0.26s ease-in-out;position:sticky;top:0;height:100vh;z-index:20;overflow:hidden">
+
+    <div style="display:flex;align-items:center;height:40px;padding:0 10px;margin-bottom:30px;gap:12px">
+      <div style="width:34px;height:34px;flex:none;border-radius:12px;background:#A8D5BA;display:flex;align-items:center;justify-content:center">
+        <i data-lucide="leaf" width="19" height="19" stroke-width="2.5" style="color:#163A2B"></i>
+      </div>
+      <span style="font-size:16px;font-weight:800;color:#fff;letter-spacing:0.2px;white-space:nowrap;opacity:{{ labelOpacity }};transform:{{ labelTransform }};transition:opacity 0.2s ease-in-out 0.05s, transform 0.2s ease-in-out 0.05s">Canopée</span>
+    </div>
+
+    <nav style="display:flex;flex-direction:column;gap:10px;flex:1">
+      <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="6">
+        <div onClick="{{ item.onClick }}" style="display:flex;align-items:center;gap:14px;height:46px;padding:0 12px;border-radius:16px;cursor:pointer;background:{{ item.bg }};box-shadow:{{ item.shadow }};transition:background 0.2s ease-in-out" style-hover="{{ item.hoverStyle }}">
+          <div style="width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center">
+            <i data-lucide="{{ item.icon }}" width="20" height="20" stroke-width="2.25" style="color:{{ item.iconColor }}"></i>
+          </div>
+          <span style="font-size:14px;font-weight:600;color:{{ item.textColor }};white-space:nowrap;opacity:{{ labelOpacity }};transform:{{ labelTransform }};transition:opacity 0.2s ease-in-out 0.05s, transform 0.2s ease-in-out 0.05s">{{ item.label }}</span>
+        </div>
+      </sc-for>
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:12px;height:50px;padding:0 12px;border-top:1px solid rgba(255,255,255,0.14);margin-top:8px;padding-top:16px">
+      <div style="width:32px;height:32px;flex:none;border-radius:11px;background:#A8D5BA;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#163A2B">MK</div>
+      <div style="white-space:nowrap;opacity:{{ labelOpacity }};transform:{{ labelTransform }};transition:opacity 0.2s ease-in-out 0.05s, transform 0.2s ease-in-out 0.05s">
+        <div style="font-size:13px;font-weight:700;color:#fff">Mariama Kane</div>
+        <div style="font-size:11px;color:#A8D5BA">Manager</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;max-width:100%">
+    <header style="display:flex;align-items:center;justify-content:space-between;padding:26px 40px;border-bottom:1px solid #e5e9e6;background:#fff">
+      <div>
+        <div style="font-size:22px;font-weight:800;color:#17211B">{{ pageTitle }}</div>
+        <div style="font-size:13px;color:#6B756F;margin-top:2px">{{ pageSubtitle }}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:38px;height:38px;border-radius:12px;background:#F5F7F5;display:flex;align-items:center;justify-content:center;cursor:pointer">
+          <i data-lucide="bell" width="18" height="18" stroke-width="2.25" style="color:#1F513A"></i>
+        </div>
+        <div style="width:38px;height:38px;border-radius:12px;background:#163A2B;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff">MK</div>
+      </div>
+    </header>
+
+    <div style="padding:32px 40px 60px;flex:1;overflow:auto">
+
+      <!-- DASHBOARD -->
+      <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:20px">
+          <sc-for list="{{ missionStatCards }}" as="card" hint-placeholder-count="4">
+            <div style="background:#fff;border-radius:20px;padding:20px 22px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                <div style="font-size:12.5px;font-weight:600;color:#6B756F">{{ card.label }}</div>
+                <div style="width:30px;height:30px;border-radius:10px;background:{{ card.bgSoft }};display:flex;align-items:center;justify-content:center">
+                  <i data-lucide="{{ card.icon }}" width="15" height="15" stroke-width="2.25" style="color:{{ card.color }}"></i>
+                </div>
+              </div>
+              <div style="font-size:28px;font-weight:800;color:#17211B">{{ card.value }}</div>
+              <div style="font-size:12px;color:#6B756F;margin-top:4px">{{ card.pct }}% du total</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:20px;margin-bottom:20px">
+          <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(23,33,27,0.06);display:flex;flex-direction:column;align-items:center;justify-content:center">
+            <div style="font-size:13px;font-weight:700;color:#17211B;align-self:flex-start;margin-bottom:18px">Satisfaction globale</div>
+            <div style="width:150px;height:150px;border-radius:50%;background:{{ satisfactionGradient }};display:flex;align-items:center;justify-content:center">
+              <div style="width:112px;height:112px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <div style="font-size:26px;font-weight:800;color:#163A2B">{{ satisfactionScore }}</div>
+                <div style="font-size:11px;color:#6B756F">sur 5</div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:#6B756F;margin-top:16px">Basé sur les notes clients par mission</div>
+          </div>
+
+          <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+            <div style="font-size:13px;font-weight:700;color:#17211B;margin-bottom:6px">Satisfaction par technicien</div>
+            <div style="font-size:12px;color:#6B756F;margin-bottom:14px">Évolution mensuelle, note moyenne client par mission</div>
+            <svg viewBox="0 0 560 200" style="width:100%;height:200px;overflow:visible">
+              <sc-for list="{{ gridLines }}" as="gl" hint-placeholder-count="5">
+                <line x1="0" x2="560" y1="{{ gl.y }}" y2="{{ gl.y }}" stroke="#eef1ee" stroke-width="1"></line>
+              </sc-for>
+              <sc-for list="{{ techLines }}" as="tl" hint-placeholder-count="6">
+                <polyline points="{{ tl.points }}" fill="none" stroke="{{ tl.color }}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              </sc-for>
+            </svg>
+            <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:16px">
+              <sc-for list="{{ techLegend }}" as="lg" hint-placeholder-count="6">
+                <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:#17211B">
+                  <div style="width:9px;height:9px;border-radius:50%;background:{{ lg.color }}"></div>
+                  {{ lg.name }}
+                  <span style="color:#6B756F">{{ lg.last }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:20px">
+          <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+            <div style="font-size:13px;font-weight:700;color:#17211B;margin-bottom:18px">Tickets développeur</div>
+            <div style="font-size:34px;font-weight:800;color:#163A2B">{{ ticketsTotal }}</div>
+            <div style="font-size:12px;color:#6B756F;margin-bottom:16px">tickets au total</div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <sc-for list="{{ ticketStatusRows }}" as="row" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px">
+                  <div style="display:flex;align-items:center;gap:8px;color:#6B756F"><div style="width:8px;height:8px;border-radius:50%;background:{{ row.color }}"></div>{{ row.label }}</div>
+                  <div style="font-weight:700;color:#17211B">{{ row.value }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 1px 3px rgba(23,33,27,0.06)">
+            <div style="font-size:13px;font-weight:700;color:#17211B;margin-bottom:4px">Tickets créés par technicien</div>
+            <div style="font-size:12px;color:#6B756F;margin-bottom:18px">Nombre total de tickets remontés</div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <sc-for list="{{ ticketBars }}" as="bar" hint-placeholder-count="6">
+                <div>
+                  <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span style="color:#17211B;font-weight:600">{{ bar.name }}</span><span style="color:#6B756F">{{ bar.count }}</span></div>
+                  <div style="height:9px;border-radius:6px;background:#F0F3F0;overflow:hidden">
+                    <div style="height:100%;border-radius:6px;width:{{ bar.pct }};background:{{ bar.color }}"></div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- MISSIONS -->
+      <sc-if value="{{ isMissions }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:16px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:0 14px;height:42px;box-shadow:0 1px 3px rgba(23,33,27,0.06);flex:1;min-width:220px;max-width:340px">
+            <i data-lucide="search" width="16" height="16" stroke-width="2" style="color:#6B756F"></i>
+            <input value="{{ missionSearch }}" onChange="{{ onMissionSearch }}" placeholder="Rechercher une mission..." style="border:none;outline:none;font-size:13px;flex:1;background:transparent;color:#17211B">
+          </div>
+          <div style="display:flex;gap:10px">
+            <button onClick="{{ openExportModal }}" style="display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;border:1px solid #d9e0da;background:#fff;color:#17211B;font-size:13px;font-weight:600;cursor:pointer">
+              <i data-lucide="mail" width="15" height="15" stroke-width="2.25"></i>Exporter par email
+            </button>
+            <button onClick="{{ openNewMissionModal }}" style="display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;border:none;background:#163A2B;color:#fff;font-size:13px;font-weight:700;cursor:pointer">
+              <i data-lucide="plus" width="15" height="15" stroke-width="2.5"></i>Nouvelle mission
+            </button>
+          </div>
+        </div>
+
+        <div style="background:#fff;border-radius:20px;box-shadow:0 1px 3px rgba(23,33,27,0.06);overflow:hidden">
+          <div style="display:grid;grid-template-columns:36px 44px 2.1fr 1.3fr 1.6fr 1fr 1fr 0.9fr;gap:12px;padding:14px 22px;border-bottom:1px solid #edf1ee;font-size:11.5px;font-weight:700;color:#6B756F;text-transform:uppercase;letter-spacing:0.03em">
+            <div><input type="checkbox" checked="{{ allMissionsSelected }}" onChange="{{ onToggleAllMissions }}"></div>
+            <div>N°</div><div>Mission</div><div>Client</div><div>Techniciens</div><div>Statut</div><div>Priorité</div><div>Échéance</div>
+          </div>
+          <sc-for list="{{ filteredMissions }}" as="m" hint-placeholder-count="8">
+            <div style="display:grid;grid-template-columns:36px 44px 2.1fr 1.3fr 1.6fr 1fr 1fr 0.9fr;gap:12px;padding:15px 22px;border-bottom:1px solid #f3f5f3;align-items:center;font-size:13px" style-hover="background:#FAFBFA">
+              <div><input type="checkbox" checked="{{ m.checked }}" onChange="{{ m.onToggle }}"></div>
+              <div style="color:#6B756F;font-weight:600">{{ m.ordre }}</div>
+              <div style="font-weight:600;color:#17211B">{{ m.titre }}</div>
+              <div style="color:#6B756F">{{ m.client }}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px">
+                <sc-for list="{{ m.techChips }}" as="tc" hint-placeholder-count="2">
+                  <div title="{{ tc.name }}" style="width:24px;height:24px;border-radius:8px;background:{{ tc.color }};color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ tc.initials }}</div>
+                </sc-for>
+              </div>
+              <div><span style="font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px;background:{{ m.statusBg }};color:{{ m.statusColor }}">{{ m.statut }}</span></div>
+              <div><span style="font-size:11.5px;font-weight:700;color:{{ m.prioColor }}">{{ m.priorite }}</span></div>
+              <div style="color:#6B756F">{{ m.dateFin }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- TICKETS -->
+      <sc-if value="{{ isTickets }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#fff;border-radius:20px;box-shadow:0 1px 3px rgba(23,33,27,0.06);overflow:hidden">
+          <div style="display:grid;grid-template-columns:60px 2fr 1.2fr 1.2fr 1fr 1fr 1fr 44px;gap:12px;padding:14px 22px;border-bottom:1px solid #edf1ee;font-size:11.5px;font-weight:700;color:#6B756F;text-transform:uppercase;letter-spacing:0.03em">
+            <div>ID</div><div>Ticket</div><div>Signalé par</div><div>Assigné à</div><div>Statut</div><div>Priorité</div><div>Date</div><div></div>
+          </div>
+          <sc-for list="{{ ticketsList }}" as="t" hint-placeholder-count="8">
+            <div style="display:grid;grid-template-columns:60px 2fr 1.2fr 1.2fr 1fr 1fr 1fr 44px;gap:12px;padding:15px 22px;border-bottom:1px solid #f3f5f3;align-items:center;font-size:13px" style-hover="background:#FAFBFA">
+              <div style="color:#6B756F;font-weight:600">{{ t.idLabel }}</div>
+              <div style="font-weight:600;color:#17211B">{{ t.titre }}</div>
+              <div style="color:#6B756F">{{ t.signalePar }}</div>
+              <div style="color:#6B756F">{{ t.assigneA }}</div>
+              <div><span style="font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px;background:{{ t.statusBg }};color:{{ t.statusColor }}">{{ t.statut }}</span></div>
+              <div><span style="font-size:11.5px;font-weight:700;color:{{ t.prioColor }}">{{ t.priorite }}</span></div>
+              <div style="color:#6B756F">{{ t.date }}</div>
+              <div><button onClick="{{ t.onOpen }}" style="width:32px;height:32px;border-radius:9px;border:none;background:#F0F3F0;cursor:pointer;display:flex;align-items:center;justify-content:center"><i data-lucide="eye" width="15" height="15" stroke-width="2.25" style="color:#1F513A"></i></button></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- CLIENTS -->
+      <sc-if value="{{ isClients }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:18px">
+          <button onClick="{{ openNewClientModal }}" style="display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;border:none;background:#163A2B;color:#fff;font-size:13px;font-weight:700;cursor:pointer">
+            <i data-lucide="plus" width="15" height="15" stroke-width="2.5"></i>Nouveau client
+          </button>
+        </div>
+        <div style="background:#fff;border-radius:20px;box-shadow:0 1px 3px rgba(23,33,27,0.06);overflow:hidden">
+          <div style="display:grid;grid-template-columns:2fr 1.4fr 1.6fr 1.2fr 0.9fr 0.9fr;gap:12px;padding:14px 22px;border-bottom:1px solid #edf1ee;font-size:11.5px;font-weight:700;color:#6B756F;text-transform:uppercase;letter-spacing:0.03em">
+            <div>Société</div><div>Contact</div><div>Email</div><div>Téléphone</div><div>Missions</div><div>Statut</div>
+          </div>
+          <sc-for list="{{ clientsList }}" as="c" hint-placeholder-count="6">
+            <div style="display:grid;grid-template-columns:2fr 1.4fr 1.6fr 1.2fr 0.9fr 0.9fr;gap:12px;padding:15px 22px;border-bottom:1px solid #f3f5f3;align-items:center;font-size:13px" style-hover="background:#FAFBFA">
+              <div style="font-weight:600;color:#17211B">{{ c.nom }}</div>
+              <div style="color:#6B756F">{{ c.contact }}</div>
+              <div style="color:#6B756F">{{ c.email }}</div>
+              <div style="color:#6B756F">{{ c.tel }}</div>
+              <div style="color:#17211B;font-weight:600">{{ c.missions }}</div>
+              <div><span style="font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px;background:{{ c.statusBg }};color:{{ c.statusColor }}">{{ c.statut }}</span></div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- USERS -->
+      <sc-if value="{{ isUsers }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:18px">
+          <button onClick="{{ openNewUserModal }}" style="display:flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;border:none;background:#163A2B;color:#fff;font-size:13px;font-weight:700;cursor:pointer">
+            <i data-lucide="plus" width="15" height="15" stroke-width="2.5"></i>Nouvel utilisateur
+          </button>
+        </div>
+        <div style="background:#fff;border-radius:20px;box-shadow:0 1px 3px rgba(23,33,27,0.06);overflow:hidden">
+          <div style="display:grid;grid-template-columns:1.8fr 2fr 1.1fr 1fr;gap:12px;padding:14px 22px;border-bottom:1px solid #edf1ee;font-size:11.5px;font-weight:700;color:#6B756F;text-transform:uppercase;letter-spacing:0.03em">
+            <div>Nom</div><div>Email</div><div>Rôle</div><div>Statut</div>
+          </div>
+          <sc-for list="{{ usersList }}" as="u" hint-placeholder-count="6">
+            <div style="display:grid;grid-template-columns:1.8fr 2fr 1.1fr 1fr;gap:12px;padding:15px 22px;border-bottom:1px solid #f3f5f3;align-items:center;font-size:13px" style-hover="background:#FAFBFA">
+              <div style="font-weight:600;color:#17211B">{{ u.nom }}</div>
+              <div style="color:#6B756F">{{ u.email }}</div>
+              <div><span style="font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px;background:{{ u.roleBg }};color:{{ u.roleColor }}">{{ u.role }}</span></div>
+              <div>
+                <button onClick="{{ u.onToggle }}" style="border:none;background:{{ u.statusBg }};color:{{ u.statusColor }};font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer">{{ u.statut }}</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- SETTINGS -->
+      <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#fff;border-radius:20px;box-shadow:0 1px 3px rgba(23,33,27,0.06);padding:28px;max-width:560px;display:flex;flex-direction:column;gap:20px">
+          <div>
+            <label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:8px">Nom de l'organisation</label>
+            <input value="{{ settingsOrgName }}" onChange="{{ onOrgNameChange }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px;color:#17211B">
+          </div>
+          <div>
+            <label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:8px">Fuseau horaire</label>
+            <select style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px;color:#17211B">
+              <option>Africa/Dakar (GMT)</option>
+              <option>Europe/Paris (GMT+2)</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid #f0f3f0">
+            <div><div style="font-size:13px;font-weight:600;color:#17211B">Notifications par email</div><div style="font-size:12px;color:#6B756F">Recevoir un résumé des nouvelles missions</div></div>
+            <input type="checkbox" checked="{{ notifEmail }}" onChange="{{ onNotifEmailChange }}">
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div><div style="font-size:13px;font-weight:600;color:#17211B">Alertes tickets critiques</div><div style="font-size:12px;color:#6B756F">Notification immédiate si priorité haute</div></div>
+            <input type="checkbox" checked="{{ notifTickets }}" onChange="{{ onNotifTicketsChange }}">
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </main>
+
+  <!-- NEW MISSION MODAL -->
+  <sc-if value="{{ showNewMission }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(22,33,27,0.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px">
+      <div onClick="{{ stopClick }}" style="background:#fff;border-radius:22px;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:28px 30px;box-shadow:0 30px 60px -20px rgba(0,0,0,0.35)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px">
+          <div style="font-size:17px;font-weight:800;color:#17211B">Nouvelle mission</div>
+          <button onClick="{{ closeModal }}" style="border:none;background:#F0F3F0;width:32px;height:32px;border-radius:9px;cursor:pointer"><i data-lucide="x" width="15" height="15"></i></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Titre de la mission</label>
+            <input value="{{ nmForm.titre }}" onChange="{{ onNmTitre }}" placeholder="Ex: Maintenance serveur" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px"></div>
+          <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Client</label>
+            <select value="{{ nmForm.client }}" onChange="{{ onNmClient }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px">
+              <sc-for list="{{ clientOptions }}" as="co" hint-placeholder-count="6"><option value="{{ co }}">{{ co }}</option></sc-for>
+            </select></div>
+          <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Techniciens assignés</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{ nmTechOptions }}" as="tOpt" hint-placeholder-count="6">
+                <div onClick="{{ tOpt.onToggle }}" style="display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;cursor:pointer;background:{{ tOpt.bg }};border:1px solid {{ tOpt.border }}">
+                  <div style="width:8px;height:8px;border-radius:50%;background:{{ tOpt.color }}"></div>
+                  <span style="font-size:12.5px;font-weight:600;color:{{ tOpt.textColor }}">{{ tOpt.name }}</span>
+                </div>
+              </sc-for>
+            </div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Échéance</label>
+              <input type="date" value="{{ nmForm.date }}" onChange="{{ onNmDate }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px"></div>
+            <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Priorité</label>
+              <select value="{{ nmForm.priorite }}" onChange="{{ onNmPriorite }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px">
+                <option>Haute</option><option>Moyenne</option><option>Basse</option>
+              </select></div>
+          </div>
+          <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Description</label>
+            <textarea value="{{ nmForm.description }}" onChange="{{ onNmDescription }}" rows="3" style="width:100%;border-radius:12px;border:1px solid #d9e0da;padding:10px 14px;font-size:13px;resize:vertical"></textarea></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:26px">
+          <button onClick="{{ closeModal }}" style="height:42px;padding:0 18px;border-radius:12px;border:1px solid #d9e0da;background:#fff;font-size:13px;font-weight:600;cursor:pointer">Annuler</button>
+          <button onClick="{{ submitNewMission }}" style="height:42px;padding:0 20px;border-radius:12px;border:none;background:#163A2B;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Créer la mission</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- EXPORT MODAL -->
+  <sc-if value="{{ showExport }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(22,33,27,0.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px">
+      <div onClick="{{ stopClick }}" style="background:#fff;border-radius:22px;width:100%;max-width:460px;padding:28px 30px;box-shadow:0 30px 60px -20px rgba(0,0,0,0.35)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <div style="font-size:17px;font-weight:800;color:#17211B">Exporter les missions</div>
+          <button onClick="{{ closeModal }}" style="border:none;background:#F0F3F0;width:32px;height:32px;border-radius:9px;cursor:pointer"><i data-lucide="x" width="15" height="15"></i></button>
+        </div>
+        <div style="display:flex;background:#F0F3F0;border-radius:12px;padding:4px;margin-bottom:20px">
+          <div onClick="{{ setExportTabPeriod }}" style="flex:1;text-align:center;padding:9px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ tabPeriodBg }};color:{{ tabPeriodColor }}">Par période</div>
+          <div onClick="{{ setExportTabSelection }}" style="flex:1;text-align:center;padding:9px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;background:{{ tabSelectionBg }};color:{{ tabSelectionColor }}">Sélection ({{ selectedCount }})</div>
+        </div>
+        <sc-if value="{{ isExportPeriod }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+            <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Du</label><input type="date" value="{{ exportFrom }}" onChange="{{ onExportFrom }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px"></div>
+            <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Au</label><input type="date" value="{{ exportTo }}" onChange="{{ onExportTo }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px"></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isExportSelection }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:12.5px;color:#6B756F;margin-bottom:16px;background:#F5F7F5;padding:12px 14px;border-radius:12px">{{ selectedCount }} mission(s) sélectionnée(s) dans la liste.</div>
+        </sc-if>
+        <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Destinataire(s)</label>
+          <input value="{{ exportEmails }}" onChange="{{ onExportEmails }}" placeholder="nom@entreprise.com, ..." style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px">
+          <button onClick="{{ closeModal }}" style="height:42px;padding:0 18px;border-radius:12px;border:1px solid #d9e0da;background:#fff;font-size:13px;font-weight:600;cursor:pointer">Annuler</button>
+          <button onClick="{{ submitExport }}" disabled="{{ exportSending }}" style="height:42px;padding:0 20px;border-radius:12px;border:none;background:#163A2B;color:#fff;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px">{{ exportButtonLabel }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- NEW CLIENT MODAL -->
+  <sc-if value="{{ showNewClient }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(22,33,27,0.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px">
+      <div onClick="{{ stopClick }}" style="background:#fff;border-radius:22px;width:100%;max-width:460px;padding:28px 30px;box-shadow:0 30px 60px -20px rgba(0,0,0,0.35)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <div style="font-size:17px;font-weight:800;color:#17211B">Nouveau client</div>
+          <button onClick="{{ closeModal }}" style="border:none;background:#F0F3F0;width:32px;height:32px;border-radius:9px;cursor:pointer"><i data-lucide="x" width="15" height="15"></i></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Société</label><input value="{{ ncForm.nom }}" onChange="{{ onNcNom }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px"></div>
+          <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Contact principal</label><input value="{{ ncForm.contact }}" onChange="{{ onNcContact }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Email</label><input value="{{ ncForm.email }}" onChange="{{ onNcEmail }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px"></div>
+            <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Téléphone</label><input value="{{ ncForm.tel }}" onChange="{{ onNcTel }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px"></div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px">
+          <button onClick="{{ closeModal }}" style="height:42px;padding:0 18px;border-radius:12px;border:1px solid #d9e0da;background:#fff;font-size:13px;font-weight:600;cursor:pointer">Annuler</button>
+          <button onClick="{{ submitNewClient }}" style="height:42px;padding:0 20px;border-radius:12px;border:none;background:#163A2B;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Créer le client</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- NEW USER MODAL -->
+  <sc-if value="{{ showNewUser }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(22,33,27,0.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px">
+      <div onClick="{{ stopClick }}" style="background:#fff;border-radius:22px;width:100%;max-width:440px;padding:28px 30px;box-shadow:0 30px 60px -20px rgba(0,0,0,0.35)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <div style="font-size:17px;font-weight:800;color:#17211B">Nouvel utilisateur</div>
+          <button onClick="{{ closeModal }}" style="border:none;background:#F0F3F0;width:32px;height:32px;border-radius:9px;cursor:pointer"><i data-lucide="x" width="15" height="15"></i></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Nom complet</label><input value="{{ nuForm.nom }}" onChange="{{ onNuNom }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px"></div>
+          <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Email</label><input value="{{ nuForm.email }}" onChange="{{ onNuEmail }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px"></div>
+          <div><label style="font-size:12.5px;font-weight:700;color:#17211B;display:block;margin-bottom:7px">Rôle</label>
+            <select value="{{ nuForm.role }}" onChange="{{ onNuRole }}" style="width:100%;height:42px;border-radius:12px;border:1px solid #d9e0da;padding:0 14px;font-size:13px">
+              <option>Technicien</option><option>Développeur</option>
+            </select></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px">
+          <button onClick="{{ closeModal }}" style="height:42px;padding:0 18px;border-radius:12px;border:1px solid #d9e0da;background:#fff;font-size:13px;font-weight:600;cursor:pointer">Annuler</button>
+          <button onClick="{{ submitNewUser }}" style="height:42px;padding:0 20px;border-radius:12px;border:none;background:#163A2B;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Créer l'utilisateur</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- TICKET DETAIL MODAL -->
+  <sc-if value="{{ showTicketDetail }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(22,33,27,0.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px">
+      <div onClick="{{ stopClick }}" style="background:#fff;border-radius:22px;width:100%;max-width:600px;max-height:88vh;overflow:auto;padding:28px 30px;box-shadow:0 30px 60px -20px rgba(0,0,0,0.35)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+          <div>
+            <div style="font-size:11.5px;font-weight:700;color:#6B756F;margin-bottom:4px">{{ activeTicket.idLabel }}</div>
+            <div style="font-size:17px;font-weight:800;color:#17211B">{{ activeTicket.titre }}</div>
+          </div>
+          <button onClick="{{ closeModal }}" style="border:none;background:#F0F3F0;width:32px;height:32px;border-radius:9px;cursor:pointer;flex:none"><i data-lucide="x" width="15" height="15"></i></button>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+          <span style="font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px;background:{{ activeTicket.statusBg }};color:{{ activeTicket.statusColor }}">{{ activeTicket.statut }}</span>
+          <span style="font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px;background:#F0F3F0;color:{{ activeTicket.prioColor }}">Priorité {{ activeTicket.priorite }}</span>
+          <span style="font-size:11.5px;color:#6B756F;padding:5px 2px">Signalé par {{ activeTicket.signalePar }} · Assigné à {{ activeTicket.assigneA }}</span>
+        </div>
+        <div style="font-size:13px;color:#3d453f;line-height:1.6;background:#F5F7F5;border-radius:14px;padding:14px 16px;margin-bottom:22px">{{ activeTicket.description }}</div>
+
+        <div style="font-size:13px;font-weight:700;color:#17211B;margin-bottom:12px">Historique</div>
+        <div style="display:flex;flex-direction:column;gap:0;margin-bottom:24px">
+          <sc-for list="{{ activeTicket.history }}" as="h" hint-placeholder-count="3">
+            <div style="display:flex;gap:12px">
+              <div style="display:flex;flex-direction:column;align-items:center">
+                <div style="width:8px;height:8px;border-radius:50%;background:#1F513A;margin-top:5px"></div>
+                <div style="width:1.5px;flex:1;background:#e5e9e6"></div>
+              </div>
+              <div style="padding-bottom:16px">
+                <div style="font-size:12.5px;color:#17211B"><span style="font-weight:700">{{ h.user }}</span> {{ h.action }}</div>
+                <div style="font-size:11.5px;color:#6B756F;margin-top:2px">{{ h.date }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="font-size:13px;font-weight:700;color:#17211B;margin-bottom:12px">Commentaires</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
+          <sc-for list="{{ activeTicket.comments }}" as="cm" hint-placeholder-count="2">
+            <div style="display:flex;gap:10px">
+              <div style="width:28px;height:28px;border-radius:9px;background:#A8D5BA;color:#163A2B;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{ cm.initials }}</div>
+              <div style="background:#F5F7F5;border-radius:12px;padding:9px 13px;flex:1">
+                <div style="display:flex;justify-content:space-between;font-size:11.5px"><span style="font-weight:700;color:#17211B">{{ cm.author }}</span><span style="color:#6B756F">{{ cm.date }}</span></div>
+                <div style="font-size:13px;color:#3d453f;margin-top:3px">{{ cm.text }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-end">
+          <textarea value="{{ commentDraft }}" onChange="{{ onCommentDraft }}" placeholder="Ajouter un commentaire..." rows="2" style="flex:1;border-radius:12px;border:1px solid #d9e0da;padding:10px 14px;font-size:13px;resize:none"></textarea>
+          <button onClick="{{ submitComment }}" style="height:42px;width:42px;border-radius:12px;border:none;background:#163A2B;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none"><i data-lucide="send" width="16" height="16"></i></button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- TOAST -->
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;bottom:26px;right:26px;background:#163A2B;color:#fff;padding:14px 20px;border-radius:14px;font-size:13px;font-weight:600;box-shadow:0 12px 30px -10px rgba(0,0,0,0.4);display:flex;align-items:center;gap:10px;z-index:200">
+      <i data-lucide="check-circle-2" width="17" height="17" style="color:#A8D5BA"></i>{{ toastMessage }}
+    </div>
+  </sc-if>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const TECHS = [
+  {id:'t1',name:'Amadou Diallo',color:'#1F513A'},
+  {id:'t2',name:'Fatou Ndiaye',color:'#3E8E63'},
+  {id:'t3',name:'Ibrahima Sarr',color:'#7FAE8C'},
+  {id:'t4',name:'Awa Ba',color:'#C9A227'},
+  {id:'t5',name:'Moussa Cissé',color:'#B2703D'},
+  {id:'t6',name:'Khady Fall',color:'#5C7A5A'}
+];
+const MONTHS = ['Jan','Fév','Mar','Avr','Mai','Juin'];
+const SATISFACTION = {
+  t1:[4.4,4.5,4.6,4.7,4.8,4.9], t2:[4.1,4.3,4.2,4.4,4.5,4.6],
+  t3:[3.9,4.0,4.2,4.1,4.3,4.4], t4:[4.6,4.7,4.6,4.8,4.9,4.9],
+  t5:[3.8,4.0,4.1,4.2,4.2,4.3], t6:[4.2,4.3,4.4,4.3,4.5,4.6]
+};
+const CLIENTS_SEED = ['Sonatel Business','Teranga Assurances','Bio24 Pharma','Dakar Logistique','Baobab Finance','Atlantique Trading','NovaTech Sénégal','Groupe Sahel'];
+const MISSION_TYPES = ['Installation réseau','Maintenance serveur','Audit sécurité','Déploiement logiciel','Migration cloud','Support infrastructure'];
+const DEVS = ['Sékou Traoré','Bineta Sow','Omar Ndoye','Aïssatou Diagne'];
+const STATUS_COLORS = {
+  'En cours':{bg:'#EAF3EC',color:'#3E8E63'}, 'Terminé':{bg:'#E4EEE8',color:'#1F513A'},
+  'En attente':{bg:'#FBF3DE',color:'#9C7A16'}, 'Annulé':{bg:'#F5E7E1',color:'#B2543D'},
+  'Ouvert':{bg:'#FBF3DE',color:'#9C7A16'}, 'Résolu':{bg:'#E4EEE8',color:'#1F513A'}, 'Fermé':{bg:'#EEF0EE',color:'#6B756F'}
+};
+const PRIO_COLORS = {'Haute':'#B2543D','Moyenne':'#9C7A16','Basse':'#3E8E63'};
+
+function initials(name){ return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+
+function buildMissions(){
+  const statuses = ['En cours','En cours','En cours','En cours','En cours','En cours','En cours',
+    'Terminé','Terminé','Terminé','Terminé','Terminé','Terminé','Terminé','Terminé',
+    'En attente','En attente','En attente','Annulé','Annulé'];
+  const list = [];
+  for(let i=0;i<20;i++){
+    const client = CLIENTS_SEED[i % CLIENTS_SEED.length];
+    const type = MISSION_TYPES[i % MISSION_TYPES.length];
+    const techIds = [TECHS[i % 6].id];
+    if(i % 3 === 0) techIds.push(TECHS[(i+2) % 6].id);
+    if(i % 5 === 0) techIds.push(TECHS[(i+4) % 6].id);
+    const day = 2 + (i % 26);
+    list.push({
+      id:'m'+i, ordre:String(i+1).padStart(2,'0'), titre:type+' - '+client, client,
+      techIds:[...new Set(techIds)], statut:statuses[i],
+      priorite:['Haute','Moyenne','Basse'][i % 3],
+      dateDebut:'2026-0'+(1+(i%6))+'-'+String(day).padStart(2,'0'),
+      dateFin:'2026-0'+(2+(i%6))+'-'+String(day).padStart(2,'0'),
+      checked:false
+    });
+  }
+  return list;
+}
+
+function buildTickets(){
+  const titles = ["Erreur d'affichage tableau de bord","Timeout API missions","Bug export PDF","Crash application mobile",
+    "Notifications non reçues","Doublon dans la liste clients","Lenteur chargement planning","Erreur calcul satisfaction",
+    "Bug filtre missions","Problème synchronisation données","Erreur 500 création ticket","Champ requis manquant formulaire",
+    "Bug affichage graphique","Session expirée trop tôt","Erreur upload pièce jointe","Bug tri colonnes tableau",
+    "Notification en double","Erreur permissions technicien","Bug responsive mobile","Décalage horaire dates"];
+  const statuses = ['Ouvert','Ouvert','Ouvert','Ouvert','Ouvert','En cours','En cours','En cours','En cours','En cours','En cours',
+    'Résolu','Résolu','Résolu','Résolu','Résolu','Résolu','Résolu','Fermé','Fermé'];
+  const list = [];
+  for(let i=0;i<20;i++){
+    const tech = TECHS[i % 6];
+    const dev = DEVS[i % 4];
+    const day = 3 + (i % 25);
+    list.push({
+      id:'tk'+i, idLabel:'#'+(1200+i), titre:titles[i], signalePar:tech.name, signaleParId:tech.id, assigneA:dev,
+      statut:statuses[i], priorite:['Haute','Moyenne','Basse'][i % 3],
+      date:'2026-0'+(1+(i%6))+'-'+String(day).padStart(2,'0'),
+      description:'Signalé pendant une intervention terrain. Impact sur '+ (i%2===0 ? 'le suivi des missions' : 'la disponibilité du service') + ". À investiguer par l'équipe développement.",
+      history:[
+        {user:tech.name,action:'a créé le ticket',date:'2026-0'+(1+(i%6))+'-'+String(day).padStart(2,'0')},
+        {user:dev,action:'a pris en charge le ticket',date:'2026-0'+(1+(i%6))+'-'+String(day+1).padStart(2,'0')},
+        ...(statuses[i]==='Résolu'||statuses[i]==='Fermé' ? [{user:dev,action:'a marqué le ticket comme résolu',date:'2026-0'+(1+(i%6))+'-'+String(day+3).padStart(2,'0')}] : [])
+      ]
+    });
+  }
+  return list;
+}
+
+function buildClients(){
+  return CLIENTS_SEED.map((nom,i)=>({
+    id:'c'+i, nom, contact:['Cheikh Fall','Awa Sy','Modou Ndiaye','Rama Diouf','Assane Sarr','Mame Diarra','Yankhoba Ba','Fanta Cissé'][i],
+    email:nom.toLowerCase().replace(/[^a-z0-9]+/g,'.')+'@'+ (i%2===0?'entreprise.sn':'groupe.sn'),
+    tel:'+221 77 '+(100+i*7)+' '+(20+i)+' '+(30+i),
+    missions: 2 + (i % 5), statut: i===6 ? 'Inactif' : 'Actif'
+  }));
+}
+
+function buildUsers(){
+  const names = [...TECHS.map(t=>t.name), ...DEVS];
+  return names.map((nom,i)=>({
+    id:'u'+i, nom, email:nom.toLowerCase().replace(/[^a-z0-9]+/g,'.')+'@canopee.sn',
+    role: i<6 ? 'Technicien' : 'Développeur', statut: i===3 ? 'Inactif' : 'Actif'
+  }));
+}
+
+class Component extends DCLogic {
+  state = {
+    page:'dashboard', expanded:false, modal:null, exportTab:'period',
+    missionSearch:'', missions:buildMissions(), tickets:buildTickets(), clients:buildClients(), users:buildUsers(),
+    nmForm:{titre:'',client:CLIENTS_SEED[0],techIds:[],date:'',priorite:'Moyenne',description:''},
+    ncForm:{nom:'',contact:'',email:'',tel:''},
+    nuForm:{nom:'',email:'',role:'Technicien'},
+    exportFrom:'', exportTo:'', exportEmails:'', exportSending:false,
+    activeTicketId:null, commentsByTicket:{}, commentDraft:'',
+    settingsOrgName:'Canopée Services', notifEmail:true, notifTickets:true,
+    toast:null
+  };
+
+  componentDidMount(){ this.renderIcons(); }
+  componentDidUpdate(){ this.renderIcons(); }
+  renderIcons(){ if(window.lucide && window.lucide.createIcons) window.lucide.createIcons(); }
+
+  setPage(page){ this.setState({page}); }
+  showToast(msg){
+    this.setState({toast:msg});
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(()=>this.setState({toast:null}), 3200);
+  }
+
+  renderVals(){
+    const s = this.state;
+    const navDefs = [
+      {key:'dashboard',icon:'layout-dashboard',label:'Tableau de bord'},
+      {key:'missions',icon:'clipboard-list',label:'Missions'},
+      {key:'tickets',icon:'bug',label:'Tickets dev'},
+      {key:'clients',icon:'building-2',label:'Clients'},
+      {key:'users',icon:'users',label:'Utilisateurs'},
+      {key:'settings',icon:'settings',label:'Paramètres'}
+    ];
+    const navItems = navDefs.map(n=>{
+      const active = s.page===n.key;
+      return {
+        ...n, onClick:()=>this.setPage(n.key),
+        bg: active ? '#ffffff' : 'transparent',
+        shadow: active ? '0 6px 14px -6px rgba(0,0,0,0.25)' : 'none',
+        hoverStyle: active ? '' : 'background:rgba(255,255,255,0.12)',
+        iconColor: active ? '#163A2B' : '#EAF3EC',
+        textColor: active ? '#163A2B' : '#ffffff'
+      };
+    });
+
+    const titles = {dashboard:['Tableau de bord',"Vue d'ensemble de l'activité"],missions:['Missions','Suivi et gestion des interventions'],
+      tickets:['Tickets développeur','Suivi des anomalies remontées'],clients:['Clients','Répertoire des comptes clients'],
+      users:['Utilisateurs','Gestion des comptes techniciens et développeurs'],settings:['Paramètres',"Préférences de l'organisation"]};
+
+    // mission stats
+    const counts = {'En cours':0,'Terminé':0,'En attente':0,'Annulé':0};
+    s.missions.forEach(m=>counts[m.statut]++);
+    const total = s.missions.length;
+    const missionStatCards = [
+      {label:'Missions en cours', value:counts['En cours'], pct:Math.round(counts['En cours']/total*100), icon:'loader', color:'#3E8E63', bgSoft:'#EAF3EC'},
+      {label:'Missions terminées', value:counts['Terminé'], pct:Math.round(counts['Terminé']/total*100), icon:'check-circle-2', color:'#1F513A', bgSoft:'#E4EEE8'},
+      {label:'En attente', value:counts['En attente'], pct:Math.round(counts['En attente']/total*100), icon:'clock', color:'#9C7A16', bgSoft:'#FBF3DE'},
+      {label:'Annulées', value:counts['Annulé'], pct:Math.round(counts['Annulé']/total*100), icon:'x-circle', color:'#B2543D', bgSoft:'#F5E7E1'}
+    ];
+
+    // satisfaction gauge
+    const satisfactionScore = 4.6;
+    const pct = satisfactionScore/5*360;
+    const satisfactionGradient = `conic-gradient(#1F513A ${pct}deg, #E9EFEA ${pct}deg)`;
+
+    // satisfaction line chart
+    const w=560,h=200,padY=10;
+    const xFor = i => (i/(MONTHS.length-1))*w;
+    const yFor = v => padY + (1 - (v-3.5)/(5-3.5)) * (h-padY*2);
+    const techLines = TECHS.map(t=>({
+      color:t.color,
+      points: SATISFACTION[t.id].map((v,i)=>`${xFor(i)},${yFor(v)}`).join(' ')
+    }));
+    const techLegend = TECHS.map(t=>({name:t.name, color:t.color, last: SATISFACTION[t.id][5].toFixed(1)}));
+    const gridLines = [0,1,2,3,4].map(i=>({y: padY + i*((h-padY*2)/4)}));
+
+    // tickets
+    const ticketCounts = {'Ouvert':0,'En cours':0,'Résolu':0,'Fermé':0};
+    s.tickets.forEach(t=>ticketCounts[t.statut]++);
+    const ticketsTotal = s.tickets.length;
+    const ticketStatusRows = Object.keys(ticketCounts).map(k=>({label:k, value:ticketCounts[k], color:STATUS_COLORS[k].color}));
+
+    const byTech = {};
+    TECHS.forEach(t=>byTech[t.id]=0);
+    s.tickets.forEach(t=>byTech[t.signaleParId]++);
+    const maxByTech = Math.max(...Object.values(byTech));
+    const ticketBars = TECHS.map(t=>({name:t.name, count:byTech[t.id], pct:Math.round(byTech[t.id]/maxByTech*100)+'%', color:t.color}));
+
+    // missions table
+    const search = s.missionSearch.toLowerCase();
+    const filteredMissions = s.missions
+      .filter(m=> !search || m.titre.toLowerCase().includes(search) || m.client.toLowerCase().includes(search))
+      .map(m=>{
+        const sc = STATUS_COLORS[m.statut];
+        return {
+          ...m, statusBg:sc.bg, statusColor:sc.color, prioColor:PRIO_COLORS[m.priorite],
+          techChips: m.techIds.map(id=>{ const t=TECHS.find(x=>x.id===id); return {name:t.name, color:t.color, initials:initials(t.name)}; }),
+          onToggle: ()=>{ const missions = s.missions.map(x=>x.id===m.id?{...x,checked:!x.checked}:x); this.setState({missions}); }
+        };
+      });
+    const allMissionsSelected = s.missions.length>0 && s.missions.every(m=>m.checked);
+    const selectedCount = s.missions.filter(m=>m.checked).length;
+
+    // tickets table
+    const ticketsList = s.tickets.map(t=>{
+      const sc = STATUS_COLORS[t.statut];
+      return {...t, statusBg:sc.bg, statusColor:sc.color, prioColor:PRIO_COLORS[t.priorite], onOpen:()=>this.setState({modal:'ticketDetail', activeTicketId:t.id})};
+    });
+
+    // clients
+    const clientsList = s.clients.map(c=>({...c, statusBg: c.statut==='Actif'?'#EAF3EC':'#EEF0EE', statusColor: c.statut==='Actif'?'#1F513A':'#6B756F'}));
+
+    // users
+    const usersList = s.users.map(u=>({
+      ...u, roleBg: u.role==='Développeur' ? '#FBF3DE' : '#EAF3EC', roleColor: u.role==='Développeur' ? '#9C7A16' : '#1F513A',
+      statusBg: u.statut==='Actif' ? '#E4EEE8' : '#F5E7E1', statusColor: u.statut==='Actif' ? '#1F513A' : '#B2543D',
+      onToggle: ()=>{ const users = s.users.map(x=>x.id===u.id?{...x,statut:x.statut==='Actif'?'Inactif':'Actif'}:x); this.setState({users}); }
+    }));
+
+    // active ticket detail
+    let activeTicket = null;
+    if(s.activeTicketId){
+      const t = s.tickets.find(x=>x.id===s.activeTicketId);
+      const sc = STATUS_COLORS[t.statut];
+      const seedComments = s.commentsByTicket[t.id] || [
+        {author:t.assigneA, initials:initials(t.assigneA), date:t.date, text:'Pris en compte, analyse en cours.'}
+      ];
+      activeTicket = {...t, statusBg:sc.bg, statusColor:sc.color, prioColor:PRIO_COLORS[t.priorite], comments:seedComments};
+    }
+
+    // new mission form tech options
+    const nmTechOptions = TECHS.map(t=>{
+      const selected = s.nmForm.techIds.includes(t.id);
+      return {
+        name:t.name, color:t.color, selected,
+        bg: selected ? '#EAF3EC' : '#fff', border: selected ? t.color : '#d9e0da', textColor: selected ? '#163A2B' : '#17211B',
+        onToggle: ()=>{
+          const ids = s.nmForm.techIds.includes(t.id) ? s.nmForm.techIds.filter(x=>x!==t.id) : [...s.nmForm.techIds, t.id];
+          this.setState({nmForm:{...s.nmForm, techIds:ids}});
+        }
+      };
+    });
+
+    return {
+      sidebarWidth: s.expanded ? '236px' : '68px',
+      labelOpacity: s.expanded ? 1 : 0,
+      labelTransform: s.expanded ? 'translateX(0)' : 'translateX(-6px)',
+      onSidebarEnter: ()=>this.setState({expanded:true}),
+      onSidebarLeave: ()=>this.setState({expanded:false}),
+      navItems,
+      pageTitle: titles[s.page][0], pageSubtitle: titles[s.page][1],
+      isDashboard: s.page==='dashboard', isMissions: s.page==='missions', isTickets: s.page==='tickets',
+      isClients: s.page==='clients', isUsers: s.page==='users', isSettings: s.page==='settings',
+
+      missionStatCards, satisfactionScore: satisfactionScore.toFixed(1), satisfactionGradient,
+      techLines, techLegend, gridLines,
+      ticketsTotal, ticketStatusRows, ticketBars,
+
+      missionSearch: s.missionSearch, onMissionSearch: e=>this.setState({missionSearch:e.target.value}),
+      filteredMissions, allMissionsSelected,
+      onToggleAllMissions: ()=>{ const val = !allMissionsSelected; this.setState({missions: s.missions.map(m=>({...m,checked:val}))}); },
+      openNewMissionModal: ()=>this.setState({modal:'newMission'}),
+      openExportModal: ()=>this.setState({modal:'export'}),
+      openNewClientModal: ()=>this.setState({modal:'newClient'}),
+      openNewUserModal: ()=>this.setState({modal:'newUser'}),
+      closeModal: ()=>this.setState({modal:null, activeTicketId:null}),
+      stopClick: e=>e.stopPropagation(),
+
+      ticketsList, clientsList, usersList,
+
+      showNewMission: s.modal==='newMission', showExport: s.modal==='export', showNewClient: s.modal==='newClient',
+      showNewUser: s.modal==='newUser', showTicketDetail: s.modal==='ticketDetail',
+
+      nmForm: s.nmForm, clientOptions: CLIENTS_SEED, nmTechOptions,
+      onNmTitre: e=>this.setState({nmForm:{...s.nmForm,titre:e.target.value}}),
+      onNmClient: e=>this.setState({nmForm:{...s.nmForm,client:e.target.value}}),
+      onNmDate: e=>this.setState({nmForm:{...s.nmForm,date:e.target.value}}),
+      onNmPriorite: e=>this.setState({nmForm:{...s.nmForm,priorite:e.target.value}}),
+      onNmDescription: e=>this.setState({nmForm:{...s.nmForm,description:e.target.value}}),
+      submitNewMission: ()=>{
+        const f = s.nmForm;
+        if(!f.titre.trim()) return;
+        const ordre = String(s.missions.length+1).padStart(2,'0');
+        const newM = {id:'m'+Date.now(), ordre, titre:f.titre, client:f.client, techIds: f.techIds.length?f.techIds:[TECHS[0].id],
+          statut:'En attente', priorite:f.priorite, dateDebut:new Date().toISOString().slice(0,10), dateFin:f.date||'—', checked:false};
+        this.setState({missions:[newM, ...s.missions], modal:null, nmForm:{titre:'',client:CLIENTS_SEED[0],techIds:[],date:'',priorite:'Moyenne',description:''}});
+        this.showToast('Mission créée avec succès');
+      },
+
+      exportTab: s.exportTab, isExportPeriod: s.exportTab==='period', isExportSelection: s.exportTab==='selection',
+      tabPeriodBg: s.exportTab==='period' ? '#fff' : 'transparent', tabPeriodColor: s.exportTab==='period' ? '#163A2B' : '#6B756F',
+      tabSelectionBg: s.exportTab==='selection' ? '#fff' : 'transparent', tabSelectionColor: s.exportTab==='selection' ? '#163A2B' : '#6B756F',
+      setExportTabPeriod: ()=>this.setState({exportTab:'period'}), setExportTabSelection: ()=>this.setState({exportTab:'selection'}),
+      selectedCount, exportFrom: s.exportFrom, exportTo: s.exportTo, exportEmails: s.exportEmails,
+      onExportFrom: e=>this.setState({exportFrom:e.target.value}), onExportTo: e=>this.setState({exportTo:e.target.value}),
+      onExportEmails: e=>this.setState({exportEmails:e.target.value}),
+      exportSending: s.exportSending, exportButtonLabel: s.exportSending ? 'Envoi en cours...' : 'Envoyer',
+      submitExport: ()=>{
+        this.setState({exportSending:true});
+        setTimeout(()=>{
+          this.setState({exportSending:false, modal:null, exportEmails:'', exportFrom:'', exportTo:''});
+          this.showToast('Export envoyé par email');
+        }, 1100);
+      },
+
+      ncForm: s.ncForm,
+      onNcNom: e=>this.setState({ncForm:{...s.ncForm,nom:e.target.value}}),
+      onNcContact: e=>this.setState({ncForm:{...s.ncForm,contact:e.target.value}}),
+      onNcEmail: e=>this.setState({ncForm:{...s.ncForm,email:e.target.value}}),
+      onNcTel: e=>this.setState({ncForm:{...s.ncForm,tel:e.target.value}}),
+      submitNewClient: ()=>{
+        const f = s.ncForm; if(!f.nom.trim()) return;
+        const newC = {id:'c'+Date.now(), nom:f.nom, contact:f.contact, email:f.email, tel:f.tel, missions:0, statut:'Actif'};
+        this.setState({clients:[newC, ...s.clients], modal:null, ncForm:{nom:'',contact:'',email:'',tel:''}});
+        this.showToast('Client créé avec succès');
+      },
+
+      nuForm: s.nuForm,
+      onNuNom: e=>this.setState({nuForm:{...s.nuForm,nom:e.target.value}}),
+      onNuEmail: e=>this.setState({nuForm:{...s.nuForm,email:e.target.value}}),
+      onNuRole: e=>this.setState({nuForm:{...s.nuForm,role:e.target.value}}),
+      submitNewUser: ()=>{
+        const f = s.nuForm; if(!f.nom.trim()) return;
+        const newU = {id:'u'+Date.now(), nom:f.nom, email:f.email, role:f.role, statut:'Actif'};
+        this.setState({users:[newU, ...s.users], modal:null, nuForm:{nom:'',email:'',role:'Technicien'}});
+        this.showToast('Utilisateur créé avec succès');
+      },
+
+      activeTicket, commentDraft: s.commentDraft, onCommentDraft: e=>this.setState({commentDraft:e.target.value}),
+      submitComment: ()=>{
+        if(!s.commentDraft.trim() || !s.activeTicketId) return;
+        const tId = s.activeTicketId;
+        const existing = s.commentsByTicket[tId] || [{author: s.tickets.find(t=>t.id===tId).assigneA, initials: initials(s.tickets.find(t=>t.id===tId).assigneA), date: s.tickets.find(t=>t.id===tId).date, text:'Pris en compte, analyse en cours.'}];
+        const newComment = {author:'Mariama Kane', initials:'MK', date:new Date().toISOString().slice(0,10), text:s.commentDraft};
+        this.setState({commentsByTicket:{...s.commentsByTicket, [tId]:[...existing, newComment]}, commentDraft:''});
+      },
+
+      settingsOrgName: s.settingsOrgName, onOrgNameChange: e=>this.setState({settingsOrgName:e.target.value}),
+      notifEmail: s.notifEmail, onNotifEmailChange: ()=>this.setState({notifEmail:!s.notifEmail}),
+      notifTickets: s.notifTickets, onNotifTicketsChange: ()=>this.setState({notifTickets:!s.notifTickets}),
+
+      hasToast: !!s.toast, toastMessage: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
